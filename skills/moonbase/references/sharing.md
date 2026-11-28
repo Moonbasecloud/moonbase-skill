@@ -43,7 +43,7 @@ window, with the same rules (owner or admin, paid plan):
 
 | Tool | What it does |
 |---|---|
-| `list_members` | The people with access and the open invitations: role, Pending or active, and whether this account may change or remove each one (each has a `person_id`). |
+| `list_members` | The people with access and the open invitations: role, Pending or active, and whether this account may change or remove each one (each has a `person_id`). An account with `view` access sees the people and their roles, its own email, and no other email (`email` is null) or open invitation. |
 | `invite_member` | Asks to invite an address with a `role`: `view`, `edit` or `admin`. Nothing is sent until a person signed in to moonbase confirms it in the app (see below), and nothing is granted until the invited person accepts. |
 | `set_member_role` | Changes an accepted person's role (`person_id` from `list_members`). A change that raises access (to `edit` or `admin`) waits for the same confirmation in the app; a change to `view`, or one that lowers access, is made by the call. |
 | `remove_member` | Removes someone's access, or cancels a pending invitation. |
