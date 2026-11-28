@@ -24,6 +24,8 @@ measured.
 
 `check_project` reports `env_vars_referenced`, `env_vars_required`, `env_vars_optional`, and `env_vars_requirement_unknown` as names only. `env_vars_needed` includes owner-supplied required or uncertain references without a detected default; it is not proof that a saved value is missing. `env_configuration_checked` is false: saved settings were not read. `env_vars_missing_from_example` means absent from `.env.example`, not absent from the deployed project. `env_vars_provided_by_platform` lists runtime defaults, and a ready managed database moves its referenced connection names to `env_vars_provided_by_moonbase`; `env_vars_reserved` are managed names and are not values for the person to supply. `env_scan_coverage` reports file limits, truncation, parse failures and dynamic access. The scan parses JavaScript/TypeScript and literal inline script blocks; environment-object aliases, computed names and unsupported syntax can leave references unknown. Inline JavaScript in HTML and external scripts use the same non-blocking localhost warning, with file and line; a server listening on `PORT` is not that warning.
 
+check_project reports environment-variable names only. env_vars_referenced lists supported literal reads; env_vars_required lists recognized missing-value failures or unsafe direct reads on their code paths, not proof those paths run. env_vars_likely_needed is a known-name heuristic, not a proven requirement; those names remain in env_vars_requirement_unknown. env_vars_optional has detected defaults or optional guards. env_vars_needed includes owner-supplied required or uncertain references without a detected default; it is not proof a saved value is missing. env_configuration_checked is false. The bounded Python scan recognizes imported os.getenv, os.environ literal lookups and .get, including supported import aliases. Comments and string examples are not reads. partialSyntaxFiles marks Python subset coverage; unsupportedSyntaxFiles, dynamicAccessFiles, parseFailedFiles, truncatedFiles and fileLimitReached qualify coverage. Unsupported or incomplete scans do not establish that no other names exist. Saved settings, platform/managed names and existing .env.example declaration distinctions stay unchanged.
+
 `env_vars_declared` lists names declared in the root `.env.example`, not saved settings or proven runtime reads. Declared-only names have unknown requirements and may appear in `env_vars_needed` when owner-supplied; example values never prove a runtime default. Static preflight also follows bounded literal JavaScript module imports and exports, including import maps. A proven missing required local module is refused as `referenced_files_missing`; uncertain or optional module dependencies produce warnings. After deploying, a confirmed missing required module is reported under `page_files_missing`, while incomplete module checks qualify `after_deploy` with a warning. External modules are outside this same-origin check.
 - `list_versions`: versions, newest first, and which one is live.
 - `list_env`: environment variable names, never values.
@@ -87,15 +89,17 @@ measured.
 <!-- first-deploy-example -->
 ### First deploy example
 
-Call these tools in order. Replace `<project_id>` with `project_id` from the first result.
+Call these tools in order. This example is a static project: one HTML page and no database, so `create_project` sets `database: false`. Replace `<project_id>` with `project_id` from the first result.
 
 ```json
-{"name":"create_project","arguments":{"name":"my-project"}}
+{"name":"create_project","arguments":{"name":"my-project","database":false}}
 ```
 
 ```json
 {"name":"deploy","arguments":{"project_id":"<project_id>","changes":[{"path":"index.html","content":"<!doctype html><html lang=\"en\"><head><title>Hello</title></head><body><h1>Hello from moonbase</h1></body></html>"}]}}
 ```
+
+An app with a database keeps the default (no `database` argument), and its deploy sends the app's `package.json`, start file and `moonbase.json`: `index.html` alone does not replace the starter's `server.js`.
 
 For a full small text-only version, `deploy` also accepts `files` instead of `changes`; do not combine them.
 <!-- /first-deploy-example -->
