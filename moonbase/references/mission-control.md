@@ -277,7 +277,8 @@ Moving a database in is not switched on everywhere yet. `import_database`
 and `import_status` are in the connection's tools only where it is; where
 they are not listed, this move is not available through the assistant, and
 reconnecting does not change that. Where `import_database` is listed, it
-takes three calls. The connection needs the database import permission; a connection
+takes two calls, and the person starts the import themselves in the app; no
+import starts from chat. The connection needs the database import permission; a connection
 without it is refused and says how to reconnect with it.
 
 1. **Call it with the project only.** It returns `import_id` and
@@ -291,16 +292,20 @@ without it is refused and says how to reconnect with it.
 2. **Call it with `import_id`** once the person says it is entered. It
    returns a preview (the source's PostgreSQL version, tables, estimated rows
    and size), `storage` (whether that fits the storage the project has left
-   on its plan), how the connection to the source is protected, and a
-   `confirm_token`. Show the person the preview and say plainly that the
-   import replaces everything in the project's moonbase database and that
-   the app can't use its database while it runs. When `tls` is
-   **encrypted_unverified**, tell them the source server's certificate could
-   not be verified. When **skipped_schemas** is not empty, tell them those
-   provider service schemas are not copied.
-3. **Call it with `confirm_token` alone** after the person's yes to that
-   preview. The token works once and expires at `confirm_token_expires_at`.
-   The import then runs in the background.
+   on its plan), how the connection to the source is protected, and
+   `start_page`: the same import card, now showing that preview. Show the
+   person the preview and say plainly that the import replaces everything in
+   the project's moonbase database and that the app can't use its database
+   while it runs. When `tls` is **encrypted_unverified**, tell them the
+   source server's certificate could not be verified. When
+   **skipped_schemas** is not empty, tell them those provider service
+   schemas are not copied.
+3. **The person starts it in the app.** Open the exact `start_page` URL for
+   them (or give the link if your client can't open it); signed in, they
+   press **Start the import** there and confirm it. Nothing you can call
+   starts it, and the result carries no token for it. Say the page is open
+   only after it has actually opened. The import then runs in the
+   background.
 
 Follow it with `import_status`. A finished import reports the source and the
 project side by side: tables, exact row counts and a sentinel (every row of

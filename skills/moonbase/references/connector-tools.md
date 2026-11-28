@@ -113,4 +113,4 @@ An app with a database keeps the default (no `database` argument), and its deplo
 For a full small text-only version, `deploy` also accepts `files` instead of `changes`; do not combine them.
 <!-- /first-deploy-example -->
 
-Where moonbase has turned importing on, the connector also lists `import_database`, under its own permission (Replace a database), and `import_status`, under Read projects.
+Where moonbase has turned importing on, the connector also lists `import_database`, under its own permission (Replace a database), and `import_status`, under Read projects. `import_database` prepares the move and returns `start_page`, where the person starts the import in the moonbase app; no import starts from chat.

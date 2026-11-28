@@ -9,7 +9,7 @@ This repository is the **moonbase Skill**: instructions that teach any AI coding
 
 **Quick install:** add the connector `https://app.moonbase.cloud/mcp` to your AI tool ([setup per tool](https://moonbase.cloud/docs/deploy-from-ai-chat?utm_source=github&utm_medium=moonbase-skill&utm_campaign=gh-launch)), or get the Skill file for your tool at [moonbase.cloud/connect](https://moonbase.cloud/connect?utm_source=github&utm_medium=moonbase-skill&utm_campaign=gh-launch). Details in [Install](#install).
 
-**Current revision:** `r108` (2026-11-28) · [What changed](CHANGELOG.md) · [All releases](https://github.com/Moonbasecloud/moonbase-skill/releases)
+**Current revision:** `r109` (2026-11-29) · [What changed](CHANGELOG.md) · [All releases](https://github.com/Moonbasecloud/moonbase-skill/releases)
 
 ### → [moonbase.cloud](https://moonbase.cloud/?utm_source=github&utm_medium=moonbase-skill&utm_campaign=gh-launch)
 
@@ -39,7 +39,7 @@ Step-by-step setup for the connector: Claude, ChatGPT, Cursor, VS Code with GitH
 | See plan and usage (granted by default) | Plan and usage, read-only | `account_usage` `upgrade_link` |
 | Start deleting a project (only when the assistant asks for it by name) | Starts a deletion; the person finishes it in the moonbase app | `delete_project` |
 | Delete old versions (only when the assistant asks for it by name) | Not used for deleting: the person deletes old versions for good on the project's Versions screen in the moonbase app | none |
-| Replace a database (only when the assistant asks for it by name) | Replaces a project's moonbase database with a copy of another PostgreSQL database, after the person says yes to a preview; a roll back is done by the person in the moonbase app | `import_database` (only where switched on) |
+| Replace a database (only when the assistant asks for it by name) | Gets a project's moonbase database ready to be replaced with a copy of another PostgreSQL database and shows a preview; the person starts the import, and any roll back, in the moonbase app | `import_database` (only where switched on) |
 | Download source files (only when the assistant asks for it by name) | The raw source ZIP, which may contain secrets | `download_source` |
 | No permission | The build guide | `get_build_guide` |
 
@@ -115,7 +115,7 @@ If its `revision` is higher than yours, download the new files from [moonbase.cl
 
 - **`moonbase/`**: the Skill: `SKILL.md` plus `references/` (what moonbase is, getting started, deploying for you, building for moonbase, what your app needs, builder platforms, API and CI, custom domains, versions and rollback, sharing and team access, Mission Control, account, billing, troubleshooting, safety and support) and the helper `scripts/`.
 - **`skills/moonbase/`**: the same Skill, in the folder plugin formats read. Generated at each release; identical to `moonbase/`.
-- **Plugin manifests** (version `1.108.0`, from the Skill revision): `plugin.json` and `mcp.json` ([Agent Plugins](https://agent-plugins.org)), `.agents/`, `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `lhm.plugin.json`, with `llms-install.md` and `assets/`.
+- **Plugin manifests** (version `1.109.0`, from the Skill revision): `plugin.json` and `mcp.json` ([Agent Plugins](https://agent-plugins.org)), `.agents/`, `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `lhm.plugin.json`, with `llms-install.md` and `assets/`.
 - **`dist/`**: ready-made files per tool, generated from `moonbase/` for each release.
 - **`moonbase-guide.md`**: the whole Skill as one file, for chats that take a single file.
 - **`build.mjs` / `adapters.json`**: the build that makes every format from `moonbase/` (`node build.mjs kit <folder>`).
