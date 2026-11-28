@@ -79,7 +79,8 @@ Steps:
    keep it or type your own. The address becomes your link:
    `https://<address>.moonbase.host`.
    - Address rules: 3 to 32 characters, lowercase letters, numbers and single
-     hyphens, starting with a letter.
+     hyphens, starting with a letter. Addresses starting with `staging-`,
+     `smoke-` or `pricing-smoke-` are kept for moonbase's own checks.
    - *You'll see "This address is available"* when it's free. If it's taken,
      try another (or click the button that makes a random name).
 4. Click the launch button (**Launch my mission**).

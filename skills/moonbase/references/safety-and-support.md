@@ -76,7 +76,8 @@ something looks odd. moonbase warns about unusual or new-device sign-ins.
 Contact support (https://moonbase.cloud/contact) when:
 - an error says "contact support" (`zip_unsafe`, `classification_error`,
   `mission_slug_unusable`, a suspected false `malware_detected`,
-  `scan_too_large`);
+  `scan_too_large`, a `deploy_held_for_review` for the person's own
+  company's sign-in page);
 - a deploy keeps failing and the project builds fine on your computer;
 - the project is unreachable on its `moonbase.host` address and isn't
   paused or asleep;

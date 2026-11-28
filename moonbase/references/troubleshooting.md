@@ -338,6 +338,7 @@ it.
 | `source_digest_mismatch` | Upload didn't match its checksum | The ZIP moonbase received or downloaded for this queued deploy didn't match the expected_sha256 given, so it was not published. Check that expected_sha256 is the SHA-256 of that exact ZIP (for a source_url, that the file hasn't changed), or leave it out when sending files. Then deploy again with a new idempotency_key. |
 | `hardcoded_secret_detected` | Possible secret found in your upload | A possible key or credential was found in the files and the upload was stopped. Remove the credential from the uploaded files, use environment variables, and upload again. If the credential is real, rotate it with its provider. When all matches are in test or fixture files, the refusal suggests leaving them out of the ZIP or source after confirming that the app builds and runs without them. A Firebase web config's `apiKey` (in an object with `authDomain` and `projectId`) is not refused; any other `AIza` Google key is, so move it to an environment variable read by server code. |
 | `malware_detected` | Upload blocked — malware detected | Our malware scanner found something harmful in this upload and blocked it before deploying. If the person believes this is a false positive, they can contact moonbase support with the error ID from the failed deploy's result (trace_id, or trkId in an upload link's response; the app shows it as Error ID), or a queued deploy's attempt_id; if no ID is shown, contact moonbase support. |
+| `deploy_held_for_review` | Launch held for review | A page has a password field and names another company in its title or a heading, so a person at moonbase reviews it before anything goes live. Nothing was published; the live version, if any, is unchanged. Don't retry, and don't change the files to get past it: the same files stay held. The owner is emailed the outcome; once cleared, deploying the same files again publishes them. If it is the person's own company's sign-in page, contact moonbase support with the error ID. |
 | `scanner_unavailable` | Upload paused — scanner temporarily unavailable | Retry ✓ in a few minutes. |
 | `scan_incomplete` | Upload paused — scan didn't finish | Retry ✓ in a few minutes. |
 | `scan_too_large` | Upload paused — file too large to scan | Make it smaller, or contact support. |
@@ -346,7 +347,7 @@ it.
 
 | Code | Title | What it means → what to do |
 |---|---|---|
-| `invalid_name` | Mission name isn't valid | Use 3–32 lowercase letters, numbers and single hyphens, starting with a letter. |
+| `invalid_name` | Mission name isn't valid | Use 3–32 lowercase letters, numbers and single hyphens, starting with a letter. Names starting with `staging-`, `smoke-` or `pricing-smoke-` are kept for moonbase's own checks; pick another. |
 | `name_taken` | Name already taken | Pick another name. To update **your own** project at that address, ship a new version (API: `redeployProjectId`). |
 | `name_recently_used` | Name recently used | Belonged to a recently deleted project and is on hold. Pick another. |
 | `mission_slug_unusable` | | This project's address is too short to deploy to now. Contact support to rename it. |

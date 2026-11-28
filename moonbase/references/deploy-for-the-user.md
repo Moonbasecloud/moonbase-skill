@@ -546,7 +546,8 @@ command (Node), or the app object (Python).
 
 - **New project:** don't send `redeployProjectId`. Optionally send `name` (the
   address: 3 to 32 lowercase letters, numbers, single hyphens, starting with a
-  letter; random if left out) and `displayName`.
+  letter, not starting with `staging-`, `smoke-` or `pricing-smoke-`; random
+  if left out) and `displayName`.
 - **The address** is the first label of the live URL the parser prints
   (`https://<address>.moonbase.host`). Use that for every status call, not
   the `name` you asked for: the two can differ, and a wrong one answers `not_found`.
