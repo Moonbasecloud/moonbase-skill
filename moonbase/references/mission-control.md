@@ -323,11 +323,14 @@ anything, and puts it back by itself when the tables, rows or sentinel do not
 match the source; a failed import then leaves the database as it was. The
 source database is only read and is left as it is.
 
-While **rollback_available** is true, the import can be rolled back:
-`import_database` with `import_id` and `rollback: true` returns a
-`confirm_token` for the roll back, and a call with that token starts it.
-Changes made in the database after the import are lost by a roll back; say
-so before the person agrees.
+While **rollback_available** is true, the import can be rolled back by the
+person in the app, not from chat: `import_database` with `import_id` and
+`rollback: true` starts nothing and returns `rollback_page`, this import's
+card on the project's Database page. Open that exact URL for the person (or
+give the link if your client can't open it); signed in, they press **Roll
+back the import** there and confirm it. Changes made in the database after
+the import are lost by a roll back; say so before they do it.
+`import_status` then shows its progress.
 
 The source has to offer an encrypted (TLS) connection, and a connection
 through a transaction pooler is refused with **source_snapshot_unavailable**:

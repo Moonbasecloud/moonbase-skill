@@ -79,22 +79,23 @@ versions frees room.
 - Nothing is deleted on its own here: old versions go only when the user
   deletes them (a plan that limits kept versions emails first, as above).
 
-With the connector, deleting takes two calls. `list_versions` gives the
-version numbers. The first `delete_versions` call takes either `versions`
-(those numbers) or `keep_latest` (the newest N stay) and deletes nothing: it
-returns the versions that would go, each with its date and size, the storage
-that would be freed, and a `confirm_token`. Show the person that list and
-get their yes to it. The second call carries only the project and that
-`confirm_token`, and deletes exactly that list. The token works once, for 10
-minutes; if the list changed in between (a new deploy, for example), nothing
-is deleted and the first call is made again. No other argument deletes
-anything. Backup points are deleted in the app only. `account_usage` shows
-the freed storage afterwards.
+With the connector, nothing is deleted from chat: the person deletes in the
+app. `list_versions` gives the version numbers. `delete_versions` takes
+either `versions` (those numbers) or `keep_latest` (the newest N stay) and
+deletes nothing: it returns the versions that would go, each with its date
+and size, the storage that would be freed, and `versions_page`, the
+project's Versions screen. Show the person that list, then open the exact
+`versions_page` URL for them (or give the link if your client can't open
+it). Signed in, they delete there themselves: with `keep_latest`, **Delete
+older versions** opens with that number filled in and asks them to confirm
+the same list; with `versions`, each version's own delete button asks them
+to confirm. Backup points are deleted in the app only. `list_versions` and
+`account_usage` show what remains and the freed storage afterwards.
 
-The connection needs its own permission for this, shown on the consent
-screen as deleting old versions for good. A connection made before it existed
-doesn't have it: the tool's error says so, and the person disconnects the
-moonbase connector in their AI tool and connects it again, allowing it.
+`delete_versions` needs only Read projects, which every connection has: it
+lists, and the deleting is the person's own click in the app. With
+`versions`, an older version may first need **Show older versions** on
+that screen.
 
 ## Deploy logs
 
