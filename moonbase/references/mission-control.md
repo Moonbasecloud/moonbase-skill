@@ -489,4 +489,4 @@ this section with the account's own storage limit and what happens past it.
 
 ### Pending protection purge
 
-`project_info` returns `protection_cache_purge.status` for the owner: `pending` means a protection purge is queued or in progress; `not_queued` means no pending job was found; `unknown` means the status could not be read. No pending job is not proof that every cached copy has been cleared.
+`project_info` returns `protection_cache_purge.status` for the owner: `pending` means a protection purge is queued or in progress; `failing` means moonbase tried to clear cached copies and couldn't yet; it keeps retrying; `not_queued` means no pending job was found; `unknown` means the status could not be read. No pending job is not proof that every cached copy has been cleared.
