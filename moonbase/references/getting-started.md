@@ -47,7 +47,7 @@ Verify the email before taking the app online.
    - moonbase's sign-in screen shows an **Unverified** notice for an app that
      returns to `localhost` on the person's own computer. That is expected
      there when the person started the connection themselves.
-   - If a browser asks whether to open a desktop app after **Allow**, choosing
+   - If a browser asks whether to open a desktop app after you choose **Connect**, choosing
      to open it finishes the connection.
 2. API keys are for developers' own automation, such as CI or a script.
    See `api-and-ci.md`. The key is kept in a secret manager or environment
