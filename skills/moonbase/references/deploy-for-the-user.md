@@ -64,6 +64,8 @@ Send each file's real contents, never a placeholder token such as `__INDEX__`. A
 
 A recorded `commit_upload` outcome returned with `already_committed: true` starts no new publication and is read before launch-budget checks. Generated password values are not replayed; an unknown outcome remains unconfirmed.
 
+When `commit_upload` says moonbase is verifying a deploy attempt, wait for that attempt to be reconciled before trying again. This refusal can happen before moonbase prepares the staged files; it does not settle the earlier attempt.
+
 A repeated batch can be sent after an interrupted upload. If a deploy is
 confirmed not to have happened, the session can be corrected and committed
 again. When `commit_upload` returns `status: "unknown"`, do not replay that
