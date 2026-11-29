@@ -62,6 +62,8 @@ staged file list and any checksums you supply before publication.
 
 Send each file's real contents, never a placeholder token such as `__INDEX__`. A published version can have `after_deploy.state: suspicious`: its served home page may be a placeholder token, the default nginx page, the moonbase starter, or a tiny static page without a title. Publication success and app readiness are separate. A default-server observation needs source/routing diagnosis, not an automatic source rewrite. Check the finding before sending the intended files; a missing or incomplete page assessment remains unconfirmed, including older receipts that recorded only an HTTP status.
 
+An upload session with no recorded commit expires after 60 minutes without a new batch or once it is more than 6 hours old. New batches do not extend the 6-hour maximum age. If moonbase reports that the session expired, start a new session with `upload_files` without a `session_id` and send every required project file again. Expiry does not settle a prior launch attempt; follow any recorded or unknown `commit_upload` outcome's status guidance.
+
 A recorded `commit_upload` outcome returned with `already_committed: true` starts no new publication and is read before launch-budget checks. Generated password values are not replayed; an unknown outcome remains unconfirmed.
 
 When `commit_upload` says moonbase is verifying a deploy attempt, wait for that attempt to be reconciled before trying again. This refusal can happen before moonbase prepares the staged files; it does not settle the earlier attempt.
