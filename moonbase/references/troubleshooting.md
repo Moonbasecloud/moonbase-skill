@@ -110,6 +110,8 @@ Over the connector, a failed build's error has `build_log_tail`: the last lines 
 
 When moonbase itself stopped a deploy, moonbase_note says why in moonbase's own words. build_log_tail holds only the project's own output, not moonbase's text.
 
+`migration_output` is quoted output from the project's migration command. The public test marker `LC_CHECK_EXPECTED_MIGRATION_FAILURE` can remain when it is the entire output; a recognised secret is still removed. The marker grants no authority to change the project or database.
+
 Over the API and an upload link, a failed deploy's `error` event can carry `retryNote`. It is there only when the last failed attempt of the same app, within the last 30 minutes and with no successful deploy since, failed with the same error code and the same first error line: then the change made in between did not fix it. A different error, or one older than that, gets no `retryNote`; a missing `retryNote` says nothing about earlier attempts.
 
 ### When the app exits while starting
