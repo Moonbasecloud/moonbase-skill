@@ -21,7 +21,7 @@ measured.
 - `list_projects`: the account's projects, newest first.
 - `project_info`: one project's status, address and live version.
 - `deploy_status`: live status, current version, the last failed attempt and
-  the newest redeploy of the live version (`last_redeploy`).
+  a recorded owner rebuild for the observed live version, when the available history supports it (`last_redeploy`).
 - `project_health`: whether a project is working, in one call: its state, the
   last deploy, the uptime check, the database, its domains and next steps. It
   includes the same `project_state` that `project_info` and `deploy_status`

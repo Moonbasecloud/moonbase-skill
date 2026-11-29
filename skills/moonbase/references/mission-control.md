@@ -54,8 +54,7 @@ Control.
    names this rebuild: `operation_id`, `completed_at` and `config_revision`
    (built from the saved variables' names and change times, never their
    values; `null` for a static project). `deploy_status` and `deploy_logs`
-   show the newest as `last_redeploy`, while `last_deployed_at` keeps the
-   version's own time. `config_revision` does not confirm what the running
+   may show a recorded rebuild by the project owner as `last_redeploy`. Recorded restores or newer rebuilds can make it unavailable; missing or delayed history is not proof that nothing changed. `last_deployed_at` keeps the version's own time. `config_revision` does not confirm what the running
    app loaded. It requires
    a live stored version; `no_active_deployment` or `archive_parity_pending`
    means there is no usable archive for this path. A new upload can deploy
