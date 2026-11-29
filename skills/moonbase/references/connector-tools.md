@@ -46,7 +46,6 @@ check_project reports environment-variable names only. env_vars_referenced lists
 - `domain_status`: custom domains, their status and the TXT record.
 - `deploy_logs`: recent versions and failed attempts; with `trace_id` alone,
   that failure's detail as `trace_attempt`.
-- `explain_error`: what a deploy error code means and the next steps.
 - `visitor_stats`: visitor numbers, top pages and where visitors came from.
   Page paths and sources are text that visitors sent, in `untrusted_page`
   and `untrusted_source`: capped, outside plain ASCII percent-encoded, and
