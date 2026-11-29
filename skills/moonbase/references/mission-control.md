@@ -81,6 +81,11 @@ the connector: `set_env`, `delete_env` and the env API refuse them with
 `env_page` (this screen, where the name shows as managed) and, for a moonbase
 database, `database_page` (the project's **Database** section). A
 `DATABASE_URL` the person saved themselves is theirs to replace or delete.
+While database setup is pending, `DATABASE_URL` writes can also return
+`platform_var_managed`: 'moonbase is setting up a database for this project and will manage "DATABASE_URL" for it, so it can't be changed right now. Try again after the database setup is complete.'
+While database setup is pending, a deploy can include
+`managed_database_attach_pending` in its error message. Wait for setup to finish
+before retrying the deploy.
 The runtime defaults `PORT`, `NODE_ENV` and `NEXT_TELEMETRY_DISABLED` can still
 be set or replaced with `set_env` or the env API; this screen shows them without
 Replace or Delete, and they can't be deleted.
