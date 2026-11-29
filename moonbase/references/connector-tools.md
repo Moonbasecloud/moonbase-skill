@@ -22,7 +22,17 @@ measured.
 - `project_info`: one project's status, address and live version.
 - `deploy_status`: live status, current version, the last failed attempt and
   the newest redeploy of the live version (`last_redeploy`).
+- `project_health`: whether a project is working, in one call: its state, the
+  last deploy, the uptime check, the database, its domains and next steps. It
+  includes the same `project_state` that `project_info` and `deploy_status`
+  return. Its `state` is `project_state.availability`, or `partly_deleted`,
+  `frozen` or `failed` when one of those applies. It reads moonbase's stored
+  state, so it can briefly differ from the live readiness check `project_info`
+  runs. `healthy` is true only when every part was read and is fine; parts that
+  could not be read or measured yet are in `unknown`.
 - `check_project`: checks a project before a deploy; deploys nothing.
+- `check_name`: whether a project name and its address are free; reserves
+  nothing.
 
 `check_project` reports `env_vars_referenced`, `env_vars_required`, `env_vars_optional`, and `env_vars_requirement_unknown` as names only. `env_vars_needed` includes owner-supplied required or uncertain references without a detected default; it is not proof that a saved value is missing. `env_configuration_checked` is false: saved settings were not read. `env_vars_missing_from_example` means absent from `.env.example`, not absent from the deployed project. `env_vars_provided_by_platform` lists runtime defaults, and a ready managed database moves its referenced connection names to `env_vars_provided_by_moonbase`; `env_vars_reserved` are managed names and are not values for the person to supply. `env_scan_coverage` reports file limits, truncation, parse failures and dynamic access. The scan parses JavaScript/TypeScript and literal inline script blocks; environment-object aliases, computed names and unsupported syntax can leave references unknown. Inline JavaScript in HTML and external scripts use the same non-blocking localhost warning, with file and line; a server listening on `PORT` is not that warning.
 

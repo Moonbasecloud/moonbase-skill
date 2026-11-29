@@ -12,6 +12,10 @@ title, an explanation, a next step and an **Error ID** (`TRK-…`; in API and
 tool results it is the `trace_id` field, or `trkId`). Prefer moonbase's words
 over guessing, and never delete a project to "start fresh".
 
+When the person asks whether their project is working, call `project_health`
+first: one read with the project's state (the same `project_state` as `project_info`), the last deploy, what the uptime
+check last found, the database, the domains and up to three `next_steps`.
+
 ## Connector access and setup links
 
 An `insufficient_scope` error includes `required_scope`, `granted_scopes`,
@@ -350,7 +354,7 @@ it.
 | Code | Title | What it means → what to do |
 |---|---|---|
 | `invalid_name` | Mission name isn't valid | Use 3–32 lowercase letters, numbers and single hyphens, starting with a letter. Names starting with `staging-`, `smoke-` or `pricing-smoke-` are kept for moonbase's own checks; pick another. |
-| `name_taken` | Name already taken | Pick another name. To update **your own** project at that address, ship a new version (API: `redeployProjectId`). |
+| `name_taken` | Name already taken | Pick another name. To update **your own** project at that address, ship a new version (API: `redeployProjectId`). A name-only `create_project` retried minutes after the call that created your project returns it with `existing: true` instead. |
 | `name_recently_used` | Name recently used | Belonged to a recently deleted project and is on hold. Pick another. |
 | `mission_slug_unusable` | | This project's address is too short to deploy to now. Contact support to rename it. |
 | `mission_slug_unusable` (a connector tool error or `deploy_status` result code) | Project address can't be used | This project's current address is too short for moonbase to publish to anymore, so this version was not published and the live version is unchanged. Nothing in the code needs changing. The person can contact moonbase support to get the project renamed, then deploy again. |

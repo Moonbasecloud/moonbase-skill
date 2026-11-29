@@ -12,7 +12,10 @@ in to connect it.
 Call `create_project` with the `name` alone, before writing the app. In
 seconds the project, its address and its managed PostgreSQL database exist,
 with a placeholder page live at the link; `database: false` makes a static
-project with no database. The result carries `url`, `project_id`, `database`
+project with no database. The placeholder page is public as soon as the
+project is created, unless you set a visitor password. Before the create,
+`check_name` says whether a name is free; it creates and reserves nothing.
+The result carries `url`, `project_id`, `database`
 (its `state`, with a `message` when the account isn't offered one),
 `launch_budget` and `next_step`. After create_project, say at most: "Your address is reserved: <url>. Deploying now." Then
 write the app and send all its files in one `deploy` (that `project_id`) with `changes`, which carries up to 8 MiB; it
@@ -30,7 +33,12 @@ the model has to output every byte before moonbase receives anything, which
 takes minutes. Where `create_project` lists `wait` and `idempotency_key` (queued deploys,
 switched on per connection), a name-only create can be queued like any create
 (`wait: false`, `idempotency_key`); the same key with the same name and
-options returns the same attempt. Where they aren't listed, create it without
+options returns the same attempt. Without a key, a name-only create repeated
+by the same account minutes after an earlier call created the project (its
+answer lost) returns that project with `existing: true`; nothing new is
+created and no launch is used. A visitor password is not shown again: the
+result says the project is protected, and `set_password` with `replace: true`
+sets a new one. Where they aren't listed, create it without
 them; a `deploying` result is followed with `deploy_status` by `slug`. Static pages on a project created with its
 database stay a Node project: create it with `database: false` instead.
 
