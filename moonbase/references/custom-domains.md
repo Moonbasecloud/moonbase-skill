@@ -1,6 +1,6 @@
 # Custom domains
 
-Every project is **automatically** live at `<mission>.moonbase.host` with HTTPS
+Every project is **automatically** live at `<address>.moonbase.host` with HTTPS
 the moment it deploys — that is its shareable address right away, so you never
 need a custom domain to go live. A custom domain (like `example.com` or
 `app.example.com`) is an **optional, later** step: add it only **after** the
@@ -17,7 +17,7 @@ never changes anything at the registrar; the user adds the record.
 ## Step by step
 
 1. In moonbase, open **Domains** (in the sidebar, or from the project's Mission Control).
-2. Click **Add domain**.
+2. Click **Connect domain**.
 3. Type the domain (`example.com` or `app.example.com`) and pick which
    project it should show.
    *moonbase shows the exact DNS records to add. Keep this page open.*
@@ -34,7 +34,7 @@ never changes anything at the registrar; the user adds the record.
      - Type: `CNAME`
      - Name: `www` (or `app`, etc.)
      - Value: your project's own address shown on the Domains page, like
-       `your-mission.moonbase.host` (never a `*.` wildcard: registrars reject
+       `<address>.moonbase.host` (never a `*.` wildcard: registrars reject
        it)
      - TTL: `300`
    - **Ownership** (every domain): a **TXT** record.
@@ -44,7 +44,7 @@ never changes anything at the registrar; the user adds the record.
      - Value: the value shown there (it starts with `moonbase-verification=`)
    Add both: an A or CNAME record alone does not prove the domain is yours.
 6. Save the records at the registrar.
-7. Back in moonbase, click **Verify**.
+7. Back in moonbase, click **Check DNS records**.
    *First the domain waits for DNS until moonbase sees both records. Then
    moonbase gets the HTTPS certificate (from Let's Encrypt), usually within a
    few minutes, and the domain shows as active.*
@@ -74,7 +74,7 @@ one from memory.
 3. Make sure no other old record (another host's A or CNAME) is still there
    for the same name.
 4. Cloudflare: grey cloud.
-5. Wait a bit, then click **Verify** again (or, over the connector, call
+5. Wait a bit, then click **Check DNS records** again (or, over the connector, call
    `verify_domain` again; its `records` list shows which record still differs).
 
 If moonbase says another account added the domain but never proved it owns

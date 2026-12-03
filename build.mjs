@@ -99,11 +99,12 @@ function readSkill(dir) {
   return { frontmatter, body, refs, titles: Object.fromEntries(refs.map((r) => [r.file, r.title])) };
 }
 
-/** "references/x.md" / "x.md" pointers → section names, since a single file has no folders. */
+/** "references/x.md" / "x.md" pointers → section names, since a single file has no folders.
+ *  `where` is the words after a `references/x.md` pointer: a string, or a function of the target file. */
 function relinker(titles, where) {
   return (text) =>
     text
-      .replace(/`references\/([a-z0-9-]+\.md)`/g, (m, f) => (titles[f] ? `the section "${titles[f]}"${where}` : m))
+      .replace(/`references\/([a-z0-9-]+\.md)`/g, (m, f) => (titles[f] ? `the section "${titles[f]}"${typeof where === "function" ? where(f) : where}` : m))
       .replace(/`([a-z0-9-]+\.md)`/g, (m, f) => (titles[f] ? `the section "${titles[f]}"` : m));
 }
 
@@ -114,7 +115,13 @@ function guideBody(dir) {
   const { body, refs, titles } = readSkill(dir);
   const relink = relinker(titles, " below");
   const parts = [stripComments(relink(body)).trimEnd()];
-  for (const r of refs) parts.push(demote(relink(r.text)).trimEnd());
+  // A pointer inside a reference says "above" or "below" by where its target really sits in the guide
+  // (SKILL.md first, then the references in this order); SKILL.md's own pointers always point below.
+  const order = refs.map((x) => x.file);
+  for (const [i, r] of refs.entries()) {
+    const fromRef = relinker(titles, (f) => (order.indexOf(f) < i ? " above" : " below"));
+    parts.push(demote(fromRef(r.text)).trimEnd());
+  }
   return parts.join("\n\n---\n\n") + "\n";
 }
 

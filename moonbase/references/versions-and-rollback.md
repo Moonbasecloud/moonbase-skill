@@ -5,7 +5,7 @@ and settings and environment variables carry over.
 
 ## Ship a new version (browser)
 
-1. Open the project's **Mission Control** (from **Missions**, or click the
+1. Open the project's **Mission Control** (from **Projects**, or click the
    project on the **Dashboard**).
 2. Click **Deploy new version**.
    *A window opens to drop the new ZIP, folder or files. It says it's a new
@@ -39,7 +39,7 @@ build later, they should keep that ZIP themselves.
 
 1. In **Versions**, find the version.
 2. Click **Download archive**.
-3. *You get `<mission>-v<number>.zip`, exactly the ZIP that version was
+3. *You get `<name>-v<number>.zip`, exactly the ZIP that version was
    deployed from.*
 
 - Only the project's owner can download archives.
@@ -49,7 +49,7 @@ build later, they should keep that ZIP themselves.
   repair moonbase made for that version. A server app's `.env` or other secrets
   from the upload are in it too. Environment variables set in moonbase are
   **not** in it.
-- Works whether the project is live, asleep or paused.
+- Works whether the project is live, sleeping or paused.
 - If a plan limits how many versions are kept, moonbase emails before older
   versions are removed.
 

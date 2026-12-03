@@ -12,7 +12,7 @@ Sharing is available on **paid plans**. On a free plan the connector reports: "S
 |---|---|---|
 | **Can view** | View | See everything. Change nothing. |
 | **Can edit** | Edit | Deploy, roll back, change settings and environment variables. |
-| **Can manage** | Admin | Everything in Edit, plus inviting people (as Can view or Can edit) and re-checking an existing domain (**Verify**). Adding, removing or changing a domain stays with the owner. |
+| **Can manage** | Admin | Everything in Edit, plus inviting people (as Can view or Can edit), changing or removing people who have Can view or Can edit, and re-checking an existing domain (**Check DNS records**). Adding, removing or changing a domain stays with the owner. |
 | | Owner | The account the project belongs to. |
 
 Someone with View who tries to deploy gets "forbidden": ask the owner or an
@@ -21,7 +21,7 @@ admin for Edit access.
 ## Invite someone (owner or admin)
 
 1. Open the project and click **Share**.
-   *A "Share mission" window opens.*
+   *A "Share project" window opens.*
 2. Under **Invite people**, type their **Email address**.
 3. Pick their **Access** (Can view / Can edit / Can manage).
 4. Click **Invite**.
@@ -33,7 +33,7 @@ Managing people, in the same window:
   shows "Expired").
 - Change someone's role from the menu next to their name.
 - **Remove** someone: they lose access immediately.
-- Each plan allows a maximum number of people per project (pending invites
+- There is a limit on the most people a project can have (pending invites
   count too). moonbase says so when it's reached.
 
 ## Manage people from an AI agent (connector)
@@ -72,14 +72,14 @@ window, with the same rules (owner or admin, paid plan):
 
 ## Accept an invite (the invited person)
 
-1. Open the email "<name> invited you to <mission> on moonbase" and click
+1. Open the email "<name> invited you to <project> on moonbase" and click
    **Open invitation**. The link expires after some days; the email says how
    many.
 2. If you're signed in with **the same email** the invite was sent to:
-   *you'll see "Join <mission>".* Click **Accept invitation**.
+   *you'll see "Join <project>".* Click **Accept invitation**.
 3. Not signed in? *You'll see "Sign in to accept".* Click **Sign in**, or
    **Create account** using that same email address.
-4. *You'll see "You've joined <mission>".* It's under **Shared with me** on
+4. *You'll see "You've joined <project>".* It's under **Shared with me** on
    your dashboard.
 
 ## When accepting doesn't work
@@ -90,8 +90,8 @@ window, with the same rules (owner or admin, paid plan):
 | "Verify your email first" | Verify that address (check the inbox), then come back. |
 | "This invitation has expired" | Ask the person who invited you to send it again. |
 | "This invitation isn't valid" | It was cancelled, already accepted, or replaced by a newer one. Ask for a new one. |
-| "Sharing isn't available for this mission right now" | The project's owner needs a paid plan to share it. |
-| "This mission already has the most people it can have" | Ask the inviter to make room, then try again. |
+| "Sharing isn't available for this project right now" | The project's owner needs a paid plan to share it. |
+| "This project already has the most people it can have" | Ask the inviter to make room, then try again. |
 
 If you weren't expecting an invite, you can ignore it. Nothing changes until
 you accept.

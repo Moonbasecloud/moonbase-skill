@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# moonbase mission packager — the ONE packaging tool for the whole skill.
+# moonbase project packager — the ONE packaging tool for the whole skill.
 # The quickstart, the deploy recipe and the CI example all run THIS file.
 #
 # Safety contract (what the gate does and does NOT promise):

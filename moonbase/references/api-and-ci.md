@@ -107,7 +107,7 @@ What you get while the stream is open:
   redacted. Show the user `friendly.*`; read the raw `message` yourself. The
   common codes — **this section is the authoritative code list and its retry
   classification** (which codes are retryable); the user-facing fix per code is
-  in `troubleshooting.md`, which points back here for the list:
+  in `error-codes.md`, and `troubleshooting.md` points back here for the list:
   - Python deps — `python_requirement_not_found` (a bad/yanked pin),
     `pip_version_conflict` (two pins clash), `pip_requirements_file_missing`
     (a `-r`/`-c` file didn't ship), `pip_hash_mismatch`, `pip_wheel_incompatible`
@@ -284,7 +284,7 @@ jobs:
       - name: Preflight — helpers and tools present
         # Fail BEFORE any upload if a helper file or tool is missing. Otherwise a
         # missing scripts/parse-deploy-result.sh surfaces as `exit 127` AFTER the
-        # deploy already landed — the mission is live but the job reports failure,
+        # deploy already landed — the project is live but the job reports failure,
         # inviting a duplicate retry. Check everything the job needs up front.
         run: |
           set -euo pipefail

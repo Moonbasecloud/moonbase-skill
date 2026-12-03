@@ -227,7 +227,7 @@ folder and set `S=.claude/skills/moonbase/scripts` (skill installed) or
 
 ```bash
 #!/usr/bin/env bash
-# moonbase mission packager — the ONE packaging tool for the whole skill.
+# moonbase project packager — the ONE packaging tool for the whole skill.
 # The quickstart, the deploy recipe and the CI example all run THIS file.
 #
 # Safety contract (what the gate does and does NOT promise):
@@ -574,7 +574,7 @@ command (Node), or the app object (Python).
 set +x
 printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sS "https://app.moonbase.cloud/api/v1/sites/<address>/status" \
   --header @- \
-  -H "User-Agent: my-agent/1.0" | jq -re .id || { echo "No mission at that address (check the name/key)." >&2; exit 1; }
+  -H "User-Agent: my-agent/1.0" | jq -re .id || { echo "No project at that address (check the name/key)." >&2; exit 1; }
 ```
 
 The id is also in the project's page link in the app
@@ -771,7 +771,7 @@ report_deploy_result() {
             *) echo "Deploy 'done' host is not a valid internationalised hostname (rejected by the URL parser) — reconcile with the status endpoint before trusting it." >&2; return 2 ;;
           esac ;;
       esac
-      printf '%s' "$obj" | jq -re '.project_id | select(type=="string") | select(test("[^[:space:][:cntrl:]]")) | select(test("[[:space:][:cntrl:]]")|not)' >/dev/null 2>&1 || { echo "Deploy 'done' carried no usable project_id string (empty, whitespace, or control chars) to bind the mission to — reconcile with the status endpoint before trusting it." >&2; return 2; }
+      printf '%s' "$obj" | jq -re '.project_id | select(type=="string") | select(test("[^[:space:][:cntrl:]]")) | select(test("[[:space:][:cntrl:]]")|not)' >/dev/null 2>&1 || { echo "Deploy 'done' carried no usable project_id string (empty, whitespace, or control chars) to bind the project to — reconcile with the status endpoint before trusting it." >&2; return 2; }
       # app_ready is the app's own readiness: true -> live; false (or readiness
       # state "not_ready") -> deployed but NOT ready (exit 3); null / missing ->
       # not determined, which the API contract treats as live; any other type is
@@ -799,7 +799,7 @@ report_deploy_result() {
       if [ "$ready" = "no" ]; then
         printf '%s' "$obj" | jq -r 'def s: tostring|gsub("[[:cntrl:]\u2028\u2029]";" ");
           (if (.readiness | type) == "object" then "Readiness: " + ((.readiness.state // "not_ready")|s) + " (path " + ((.readiness.path // "unknown")|s) + ", http " + ((.readiness.http_status // "unknown")|s) + ")" else empty end)' 2>/dev/null
-        echo "The files were uploaded and the mission is deployed, but the app reports it is not ready yet (needs configuration or still warming up). Do NOT re-upload: poll the status endpoint until status is 'live' (appReady true), and finish any configuration it needs." >&2
+        echo "The files were uploaded and the project is deployed, but the app reports it is not ready yet (needs configuration or still warming up). Do NOT re-upload: poll the status endpoint until status is 'live' (appReady true), and finish any configuration it needs." >&2
         return 3
       fi
       return 0 ;;
@@ -825,7 +825,7 @@ them to the shipped parser:
 ```bash
 API="https://app.moonbase.cloud"
 # For a REDEPLOY, record the current version FIRST, so an UNKNOWN outcome can be
-# reconciled by "did currentVersion go up?" (Step 5). Empty for a new mission.
+# reconciled by "did currentVersion go up?" (Step 5). Empty for a new project.
 set +x
 prev_version=""
 if [ -z "${MOONBASE_MISSION_ID:-}" ]; then
@@ -921,7 +921,7 @@ branch that matches, in this order:
   (including the deterministic `our_side` ones), or a recognized pre-stream
   `error` code. Show `friendly.title` / `.explanation` / `.nextSteps`, the
   `friendly.culprit` and the `trace_id` (`TRK-…`), look the fix up in
-  `troubleshooting.md`, fix the cause (or escalate with the `trace_id` if it's
+  `error-codes.md`, fix the cause (or escalate with the `trace_id` if it's
   moonbase's to fix), then deploy again. (NOT a catch-all: a code that isn't in
   the list is UNKNOWN, next — never "change the request".)
 - **UNKNOWN — never retry blindly** (this is also where a **missing,

@@ -7,7 +7,7 @@ approves the live change. It keeps the same version number. See
 `references/mission-control.md` for archive refusals and unconfirmed outcomes.
 
 **Mission Control** is the page each project opens to. Open it from
-**Missions** (the list of all your projects, with status, latest version,
+**Projects** (the list of all your projects, with status, latest version,
 size and recent visitors) or by clicking a project on the **Dashboard**.
 
 It shows: the live status, the latest deployment and every version
@@ -20,9 +20,10 @@ refreshing or sharing that link keeps you on the same project.
 | Status | Meaning | What to do |
 |---|---|---|
 | **Live** | Online and serving visitors | Nothing. Share the link. |
-| **Asleep** | A free-plan dynamic project resting after no visits | Nothing. The next visit wakes it. |
 | **Paused** | You paused it. Visitors see a "This app is paused" page | Resume it from Mission Control |
 | **Deploying** | A new version is building | Wait. The old version keeps serving. |
+
+A free project with a server part goes to sleep after about 30 minutes without visitors: it is sleeping (the status still shows Live; Mission Control shows SLEEPING), and the next visit wakes it.
 
 ## Sleep and wake (free plan)
 
@@ -155,7 +156,7 @@ Each project can have its own password. Only the project's owner can set it.
   (after its first launch), and can't be removed while the project is
   **paused**. To protect a project from its very first version, give the
   password when you create it (below).
-- The **New mission** window can also have a **Password protection** card.
+- The **New project** window can also have a **Password protection** card.
   The password goes with the launch: moonbase's server asks for it before
   the first version is published. Static files (JavaScript, CSS, images)
   can still be served from Cloudflare's cache once a visitor who knows the

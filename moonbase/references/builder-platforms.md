@@ -41,8 +41,8 @@ Be honest about two things:
 ## Updating later
 
 Make changes in the builder, export a fresh ZIP, then in moonbase open the
-project and click **Deploy new version**. Earlier versions stay in Mission
-Log if you need to go back.
+project and click **Deploy new version**. Earlier versions stay in
+**Versions** if you need to go back.
 
 Guides: https://moonbase.cloud/docs/deploy-lovable-app,
 https://moonbase.cloud/docs/host-bolt-project and

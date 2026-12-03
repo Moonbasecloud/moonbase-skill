@@ -80,7 +80,7 @@ Contact support (https://moonbase.cloud/contact) when:
   company's sign-in page);
 - a deploy keeps failing and the project builds fine on your computer;
 - the project is unreachable on its `moonbase.host` address and isn't
-  paused or asleep;
+  paused or sleeping;
 - you need the full build log (support can find it from the Error ID);
 - billing problems or a refund.
 
@@ -163,7 +163,7 @@ What r7 carried forward from r6:
 - Setting a project's secrets over the env API is the documented step (set,
   verify the key names, redeploy), sent on stdin so no value hits the command
   line; the API reference now lists that route, and the write is one atomic,
-  cap-checked transaction that holds the per-mission cap under concurrency.
+  cap-checked transaction that holds the per-project cap under concurrency.
 - Database examples verify the server's TLS identity (`verify-full` / verify
   the peer), not just encrypt the connection.
 - Check a project's password state before calling it private, and treat the

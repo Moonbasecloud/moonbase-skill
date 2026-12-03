@@ -157,7 +157,7 @@ report_deploy_result() {
             *) echo "Deploy 'done' host is not a valid internationalised hostname (rejected by the URL parser) — reconcile with the status endpoint before trusting it." >&2; return 2 ;;
           esac ;;
       esac
-      printf '%s' "$obj" | jq -re '.project_id | select(type=="string") | select(test("[^[:space:][:cntrl:]]")) | select(test("[[:space:][:cntrl:]]")|not)' >/dev/null 2>&1 || { echo "Deploy 'done' carried no usable project_id string (empty, whitespace, or control chars) to bind the mission to — reconcile with the status endpoint before trusting it." >&2; return 2; }
+      printf '%s' "$obj" | jq -re '.project_id | select(type=="string") | select(test("[^[:space:][:cntrl:]]")) | select(test("[[:space:][:cntrl:]]")|not)' >/dev/null 2>&1 || { echo "Deploy 'done' carried no usable project_id string (empty, whitespace, or control chars) to bind the project to — reconcile with the status endpoint before trusting it." >&2; return 2; }
       # app_ready is the app's own readiness: true -> live; false (or readiness
       # state "not_ready") -> deployed but NOT ready (exit 3); null / missing ->
       # not determined, which the API contract treats as live; any other type is
@@ -185,7 +185,7 @@ report_deploy_result() {
       if [ "$ready" = "no" ]; then
         printf '%s' "$obj" | jq -r 'def s: tostring|gsub("[[:cntrl:]\u2028\u2029]";" ");
           (if (.readiness | type) == "object" then "Readiness: " + ((.readiness.state // "not_ready")|s) + " (path " + ((.readiness.path // "unknown")|s) + ", http " + ((.readiness.http_status // "unknown")|s) + ")" else empty end)' 2>/dev/null
-        echo "The files were uploaded and the mission is deployed, but the app reports it is not ready yet (needs configuration or still warming up). Do NOT re-upload: poll the status endpoint until status is 'live' (appReady true), and finish any configuration it needs." >&2
+        echo "The files were uploaded and the project is deployed, but the app reports it is not ready yet (needs configuration or still warming up). Do NOT re-upload: poll the status endpoint until status is 'live' (appReady true), and finish any configuration it needs." >&2
         return 3
       fi
       return 0 ;;

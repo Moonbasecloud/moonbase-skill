@@ -28,7 +28,7 @@ A move to a bigger plan applies straight away. A move to a smaller plan, and a c
 How usage counts:
 - **Storage**: files, versions and databases count toward one storage
   allowance. That is the live files of every
-  project, the earlier versions kept in each Mission Log and a project's managed
+  project, the earlier versions kept in each project's **Versions** list and a project's managed
   database. `account_usage` shows the parts where each is
   measured; a part it reports as not measured is not zero. Versions count
   toward the limit but only live files are billed.
@@ -42,7 +42,7 @@ How usage counts:
   the limits reached.
 - **What `account_usage` shows is the account, not only the plan.** Each
   limit line is what this account has today. An account can have its own
-  number of projects, apart from its plan's standard number; the Missions
+  number of projects, apart from its plan's standard number; the Projects
   line then says so and names what the plan includes by itself. Say the plan
   by its name (the `plan` field). The plan id beside it is moonbase's own
   identifier and means nothing to the person. The storage number given in
@@ -51,7 +51,7 @@ How usage counts:
 ## What happens at a limit
 
 - **Storage:** an upload that would exceed the account's storage allowance is refused. account_usage reports current storage usage and limits. Deleting stored content is permanent and requires the person's decision.
-- **Missions:** **New mission** is disabled while the project limit is reached. Shipping a new version of an existing project still works.
+- **Projects:** **New project** is disabled while the project limit is reached. Shipping a new version of an existing project still works.
 - **One upload's size:** one ZIP can be up to the per-deploy size, which is currently the same on every plan, so upgrading does not raise it; storage is what differs. The limit applies to the ZIP you upload, and your plan's storage also applies to the unpacked total. `account_usage` shows the live per-deploy size.
 
 ## Refunds

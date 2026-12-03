@@ -69,13 +69,13 @@ What can you upload? Any of these:
 
 Steps:
 
-1. Click **New mission** (top of the page; it may show as **+ New mission**).
-   *A window opens that says "Drop your mission files" (or "Pick a ZIP
+1. Click **New project** (top of the page).
+   *A window opens that says "Drop your project files" (or "Pick a ZIP
    file").*
 2. Drag your ZIP, folder or files into that box. Or click **Choose files** /
    **Choose a folder** to pick them.
    *You'll see your file listed, or "Preparing your files…" for a folder.*
-3. Look at **Mission name** and **Mission address**. moonbase suggests a name;
+3. Look at **Project name** and **Project address**. moonbase suggests a name;
    keep it or type your own. The address becomes your link:
    `https://<address>.moonbase.host`.
    - Address rules: 3 to 32 characters, lowercase letters, numbers and single
@@ -83,14 +83,14 @@ Steps:
      `smoke-` or `pricing-smoke-` are kept for moonbase's own checks.
    - *You'll see "This address is available"* when it's free. If it's taken,
      try another (or click the button that makes a random name).
-4. Click the launch button (**Launch my mission**).
+4. Click the launch button (**Launch my project**).
    *A console shows each step: reserving the address, uploading, the
    security certificate, and a health check. For apps moonbase builds you
    also see unpacking, building and starting.*
 5. Wait. A static project is usually live in seconds; an app moonbase builds
    is usually live in a minute or two (a big one can take longer).
-6. *You'll see "Your mission is live" (or "<name> is online").* Click
-   **Open project** to see it, or **Go to mission control** to manage it.
+6. *You'll see "Your project is live" (or "<name> is online").* Click
+   **Open project** to see it, or Open **Mission Control** to manage it.
 
 That link works for anyone, right now. Tell the user to share it. This
 `<address>.moonbase.host` link is automatic — the project is live on it with
@@ -120,7 +120,7 @@ serving.)
 
 - A **project** with its own page, **Mission Control**: status, versions
   (**Versions**), traffic, environment variables and domains.
-- A list of all projects under **Missions**, and an overview on the
+- A list of all projects under **Projects**, and an overview on the
   **Dashboard**.
 - Next ideas, only if they fit: a custom domain (`custom-domains.md`), a new
   version (`versions-and-rollback.md`), letting their AI deploy for them
@@ -128,4 +128,4 @@ serving.)
 
 ## The project limit
 
-If **New mission** is disabled or says "Mission limit reached": The account's project limit has been reached. account_usage reports the current limit and usage. A **new version** of an existing project still ships.
+If **New project** is disabled or says "Project limit reached": The account's project limit has been reached. account_usage reports the current limit and usage. A **new version** of an existing project still ships.
