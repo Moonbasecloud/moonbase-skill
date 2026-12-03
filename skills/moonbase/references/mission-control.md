@@ -61,6 +61,8 @@ Control.
    the project instead. An unconfirmed outcome is checked with `deploy_status`
    before another attempt. In the app, the person can deploy a new version.
 
+If `redeploy` returns `redeploy_in_progress`, a publish or rebuild is already running or awaiting confirmation for this project. Check `deploy_status` before trying again. Do not automatically retry an unconfirmed publish; contact support if it remains unresolved.
+
 **Replacing or deleting a saved value.** Each saved name has **Replace** and
 **Delete**. **Replace** opens an empty field: the old value is never shown or
 filled in, so the new value is typed in full. **Delete** asks for confirmation
