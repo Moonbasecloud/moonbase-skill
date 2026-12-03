@@ -61,7 +61,7 @@ project's id: ship a new version), `name` (address of a new project),
 
 1. Check `Content-Type`.
    - `application/json`: refused before it started. Body:
-     `{"error": "<code>", "message", "title", "nextStep", "trkId"}` (a `429
+     `{"error": "<code>", "message", "title", "nextStep", "trkId"}` (a deploy's `429
      rate_limited` carries only `error`, `message`, `retry_after_sec` and, for
      an upload link, `upload_link`) plus
      extra fields for some codes (`retry_after_sec`, `consent_url`,
