@@ -187,7 +187,7 @@ sentence.
 | Sign up and put their first project online | the section "Getting started: sign up and put the first project online" below |
 | Check a project is a fit, or prepare it to deploy first time (static vs dynamic, frameworks, poor-fit signals, what moonbase fixes) | the section "Building for moonbase: a project that deploys first time" below |
 | Settle what the app needs from outside itself before the first deploy: a database and its tables, baked-in `localhost` addresses, sign-in redirect URIs, keys, mail, uploads, scheduled work, and checking the live link | the section "What the app needs from outside itself" below |
-| Use an API key from CI or a terminal, update a project, check status | the section "Deploying for the user (when you can run commands)" below |
+| Use an API key from CI or a terminal, update a project, check status | the section "Deploying for the user (when you can run commands)" below, the section "Packaging a project" below |
 | See every connector tool and the permission it needs | the section "Connector tools" below |
 | Bring a project from a builder with its own hosting (Lovable, Bolt, v0, Replit) | the section "Bringing a project from a builder with its own hosting" below |
 | Use the API, CI or GitHub Actions | the section "The deploy API, CI and GitHub Actions" below |
@@ -357,9 +357,9 @@ moonbase is down. moonbase's current status is at
 
 ## Skill version
 
-**moonbase skill — revision r130, 2026-12-03.** This version and date are the
+**moonbase skill — revision r131, 2026-12-04.** This version and date are the
 source of truth for which build you're running; don't infer it from a download
-filename. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
+filename. r131 (2026-12-04): the packaging steps moved to references/packaging.md. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
 
 ---
 
@@ -561,363 +561,7 @@ account. Each key can be deleted on its own; the others keep working.
 
 ### Step 2. Package the project (the one packaging tool)
 
-The skill ships **one** packaging tool, `scripts/package-mission.sh`, and the
-quickstart, this recipe and the CI example all run **that same file** — there
-is no second, looser packaging command anywhere. It builds a **fresh,
-uniquely-named** archive (it never updates or reuses one, so a stale zip can't
-carry an old `.env`), takes an explicit **source allowlist** (your git-tracked
-files, or `--manifest <file>` for a project that isn't in git), packages
-**regular files only** (symlinks are rejected — in any path component, since a
-directory symlink can point outside the project and ship its target under an
-allowed name — and every path must resolve inside the project root),
-**screens every source path before archiving** (so a flattening zip option like
-`ZIPOPT=-j` can't smuggle a forbidden file in under a clean name — the tool also
-clears `ZIPOPT`/`UNZIP`), and **fails closed**: it re-reads the real archive
-and aborts with a non-zero exit (deleting the archive) on **any** forbidden
-entry (a secret/`.env`, `node_modules`, a virtualenv, build output, a SQLite
-file or its `-wal`/`-shm`/`-journal` sidecar, runtime/upload data, or a nested
-copy), on an archived file set that doesn't **equal** the intended source list,
-**or any tool/parse failure** — an unknown inspection outcome is never
-treated as success. What it does **not** do: catch a secret hardcoded *inside* a
-source file — that's still on you (moonbase also blocks `hardcoded_secret_detected`
-server-side). A printed `unzip -l` listing is **not** a gate.
-
-If your tool has the skill installed, run the shipped file directly
-(`.claude/skills/moonbase/scripts/package-mission.sh`). Otherwise save this
-exact script as `scripts/package-mission.sh` in the project (commit it, so CI
-runs the identical tool — see the section "The deploy API, CI and GitHub Actions"). The commands below use
-`S` for the folder that holds the two scripts: run them from the project
-folder and set `S=.claude/skills/moonbase/scripts` (skill installed) or
-`S=scripts` (saved into the project).
-
-```bash
-#!/usr/bin/env bash
-# moonbase project packager — the ONE packaging tool for the whole skill.
-# The quickstart, the deploy recipe and the CI example all run THIS file.
-#
-# Safety contract (what the gate does and does NOT promise):
-#   - FRESH, uniquely-named archive — never updates or reuses one.
-#   - Explicit SOURCE allowlist: your git-tracked files, or `--manifest <file>`
-#     (one path per line) for a project that isn't in git. The git file list is
-#     only trusted when `git ls-files` EXITS 0 — a lister that dies mid-stream
-#     (exit 128) must never yield a "successful" but INCOMPLETE archive.
-#   - Regular files only: symlinks are REJECTED — not just a final-component
-#     symlink, but a symlink in ANY path component (a directory symlink like
-#     `alias -> .runtime` would otherwise ship `alias/secret` from an excluded
-#     dir under an allowed name). Every entry's CANONICAL (realpath) path must
-#     resolve INSIDE the project root and must not resolve into an excluded or
-#     secret location. Submodule contents and directory symlinks are not
-#     packaged.
-#   - Newline/carriage-return filenames are REJECTED: the archiver (`zip -@`)
-#     and the re-read gate (`unzip -Z1`) are both line-oriented, so a name with
-#     an embedded newline could smuggle an unlisted file past the gate while
-#     the intended file is left out (R6-02).
-#   - EVERY source path is screened BEFORE archiving (not only the archived
-#     member names), and the archiver's option strings (ZIPOPT/UNZIP…) are
-#     cleared, so a flattening option like `ZIPOPT=-j` cannot rename
-#     `.runtime/x` to a clean `x` and slip it past a gate that only reads the
-#     archived names (R8-01).
-#   - FAILS CLOSED: the forbidden-path gate is a pure-shell pattern match (no
-#     external checker whose error exit could be misread as "nothing
-#     forbidden"), the archive is re-read, and ANY tool/parse/pattern failure,
-#     any forbidden entry, or an archived file set that doesn't EQUAL the
-#     intended source list, ABORTS with a non-zero exit and deletes the
-#     archive. An unknown outcome is never treated as success (R6-01).
-# The gate stops dependencies, build output, virtualenvs, runtime data and
-# obvious secrets (`.env`). It is NOT a secrets scanner: it cannot catch a
-# secret a developer hardcoded inside a source file — that is the uploader's
-# responsibility (moonbase also blocks `hardcoded_secret_detected` server-side).
-#
-# Usage:  archive="$(bash package-mission.sh)" || exit 1      # git mode
-#         archive="$(bash package-mission.sh --manifest files.txt)" || exit 1
-#         # ship a static build dir on purpose (secrets/deps still blocked):
-#         archive="$(bash package-mission.sh --manifest files.txt --allow-build-output)" || exit 1
-#         # then upload "$archive" (stdout is only the archive name on success)
-set -euo pipefail
-
-say() { printf '%s\n' "$*" >&2; }           # human output on stderr; stdout = archive name
-die() { say "$@"; exit 1; }
-
-# The hint under a BLOCKED list. Don't tell the user to re-pass a flag they
-# already passed: once --allow-build-output is on, remaining blocks are the
-# always-excluded set (build caches, secrets, databases, node_modules).
-blocked_hint() {
-  say "Remove them (git rm --cached <file>, add to .gitignore)."
-  if [ "${allow_build_output:-0}" -eq 1 ]; then
-    say "These stay excluded even with --allow-build-output: build caches"
-    say "(e.g. .next/cache), secrets, databases, logs, node_modules and .git."
-  else
-    say "To ship a static build directory (dist/, build/, out/) on purpose,"
-    say "re-run with --allow-build-output — it still blocks build caches"
-    say "(.next/cache), secrets, databases and node_modules."
-  fi
-}
-
-# Neutralise env-configured option strings. ZIPOPT=-j would make Info-ZIP
-# FLATTEN directories, so `.runtime/x` would ship as `x` and slip past a gate
-# that only checks archived member names; UNZIP/UNZIPOPT could likewise distort
-# the validation listing. Clear them so the tool sees real paths (R8-01).
-unset ZIP ZIPOPT UNZIP UNZIPOPT
-
-# Prerequisites must exist, or we ABORT — a missing checker must never be read
-# as "nothing forbidden found".
-command -v zip   >/dev/null 2>&1 || die "zip is required but not installed."
-command -v unzip >/dev/null 2>&1 || die "unzip is required but not installed (needed to validate the archive)."
-
-# --- Arguments --------------------------------------------------------------
-# --manifest <file>      explicit source list for a project that isn't in git
-# --allow-build-output   intentionally ship a static build directory (dist/,
-#                        build/, out/, .next/, coverage/). Secrets, databases,
-#                        logs, node_modules, virtualenvs, caches and .git stay
-#                        blocked (R6-05: without this the "ship a build dir"
-#                        advice was false — every mode blocked those names).
-manifest=""
-allow_build_output=0
-while [ "$#" -gt 0 ]; do
-  arg="${1:-}"
-  case "$arg" in
-    --manifest)
-      manifest="${2:-}"
-      { [ -n "$manifest" ] && [ -f "$manifest" ]; } || die "--manifest needs a readable file listing your source paths, one per line."
-      shift 2 ;;
-    --allow-build-output)
-      allow_build_output=1
-      shift ;;
-    *)
-      die "Unknown argument: $arg (use --manifest <file> and/or --allow-build-output)." ;;
-  esac
-done
-
-# --- Forbidden-path test (defined early: used to screen CANONICAL source paths
-#     BEFORE archiving, and again on the real archive listing AFTER) ----------
-# Pure-shell pattern match, so there is NO external checker whose error exit
-# could be read as "nothing forbidden" (R6-01: the old `grep -Eiq` inside an
-# `if` sent grep's exit 2 — a tool error — down the same "allowed" branch as
-# exit 1 — no match). `[[ =~ ]]` yields 0 match / 1 no-match / 2 bad-regex; 2
-# cannot happen for these constant patterns, and is_forbidden ABORTS on it.
-#   ALWAYS blocked (even with --allow-build-output): secrets, databases, logs,
-#   node_modules, virtualenvs, `.next/cache`, .git, runtime/upload data.
-#   BUILD OUTPUT (.next|dist|build|out|coverage): blocked by default; allowed
-#   only with --allow-build-output, to ship a static build on purpose — but
-#   `.next/cache` stays blocked even then (a build cache, never a shippable
-#   artifact).
-always_re='(^|/)(node_modules|\.?venv|__pycache__|\.git|uploads|\.runtime)/|(^|/)\.next/cache/|(^|/)\.env($|\.)|\.(sqlite[0-9]?.*|db|pyc|log)$|(-journal|-wal|-shm)$'
-build_re='(^|/)(\.next|dist|build|out|coverage)/'
-
-# 0 = forbidden, 1 = allowed, 2 = pattern-engine fault (caller aborts).
-is_forbidden() {
-  local e=${1:-} rc
-  shopt -s nocasematch
-  if [[ $e =~ $always_re ]]; then rc=0; else rc=$?; fi
-  if [ "$rc" -eq 0 ]; then shopt -u nocasematch; return 0; fi
-  if [ "$rc" -ne 1 ]; then shopt -u nocasematch; return 2; fi
-  if [ "$allow_build_output" -eq 0 ]; then
-    if [[ $e =~ $build_re ]]; then rc=0; else rc=$?; fi
-    if [ "$rc" -eq 0 ]; then shopt -u nocasematch; return 0; fi
-    if [ "$rc" -ne 1 ]; then shopt -u nocasematch; return 2; fi
-  fi
-  shopt -u nocasematch
-  return 1
-}
-
-# Reject a symlink in ANY component of a path, not only the final one. A
-# directory symlink (e.g. `alias -> .runtime`) would otherwise let a listed
-# path like `alias/customer.txt` ship a file from an excluded/secret dir under
-# an allowed name. Walks components with parameter expansion (no word-splitting,
-# so a name with `*` or IFS bytes can't glob or re-split).
-reject_symlink_components() {
-  local p="${1:-}" partial="" comp rest="${1:-}"
-  while [ -n "$rest" ]; do
-    comp="${rest%%/*}"
-    if [ "$comp" = "$rest" ]; then rest=""; else rest="${rest#*/}"; fi
-    [ -z "$comp" ] && continue
-    partial="${partial:+$partial/}$comp"
-    if [ -L "$partial" ]; then
-      die "Refusing a path that passes through a symlink (it can ship a file from outside the project or from an excluded dir): $p"
-    fi
-  done
-}
-
-# --- Source allowlist -------------------------------------------------------
-include=()
-if [ -n "$manifest" ]; then
-  while IFS= read -r line || [ -n "$line" ]; do
-    line="${line%$'\r'}"                        # tolerate a CRLF-authored manifest
-    case "$line" in ""|"#"*) continue ;; esac   # skip blanks and comments
-    include+=("$line")
-  done < "$manifest"
-elif git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  # Capture the file list to a temp file and CHECK the producer's EXIT STATUS
-  # before trusting it. A `git ls-files` that emits some names then fails (e.g.
-  # exits 128) must ABORT — never yield a "successful" but INCOMPLETE archive.
-  # The temp file keeps the output NUL-separated (command substitution would
-  # strip the NUL bytes and mangle the names).
-  gitlist="$(mktemp)" || die "Could not create a temp file for the git file list."
-  if ! git ls-files -z >"$gitlist"; then
-    rm -f "$gitlist"
-    die "git ls-files failed — refusing to package an incomplete file list."
-  fi
-  # NUL-separated: a filename's exact bytes, never split or mangled (paired
-  # with the newline/CR rejection below, which keeps those bytes safe to feed
-  # to the line-oriented archiver and gate).
-  while IFS= read -r -d '' f; do include+=("$f"); done < "$gitlist"
-  rm -f "$gitlist"
-else
-  die "Not a git repository and no --manifest given. Either run from a git repo (git init && git add your source), or pass --manifest <file> listing the source paths to ship."
-fi
-
-# A root-level .env.example (placeholders, not secrets) is the one env file
-# allowed. Add it if present and not already listed.
-if [ -f .env.example ]; then
-  case " ${include[*]} " in *" .env.example "*) : ;; *) include+=(".env.example") ;; esac
-fi
-[ "${#include[@]}" -gt 0 ] || die "No source files to package."
-
-# --- Keep only regular files that resolve INSIDE the project root, and screen
-# --- every SOURCE path against the forbidden list before it can be archived.
-root="$(pwd -P)"
-safe=()
-blocked=""
-for f in "${include[@]}"; do
-  case "$f" in
-    *$'\n'*|*$'\r'*) die "Refusing a path with a newline or carriage return — it could smuggle an unlisted file past the gate." ;;
-    /*|../*|*/../*|*/..) die "Refusing unsafe path in the source list: $f" ;;
-  esac
-  [ -e "$f" ] || die "Listed source file is missing: $f"
-  if [ -L "$f" ]; then
-    die "Refusing to package a symlink (it can point outside the project and ship its target): $f"
-  fi
-  # A symlink anywhere ABOVE the file is just as dangerous as the file itself.
-  reject_symlink_components "$f"
-  if [ ! -f "$f" ]; then
-    say "Skipping non-regular entry (directory, submodule or special file): $f"
-    continue
-  fi
-  # Screen the CANONICAL (realpath) path. It must resolve INSIDE the project
-  # root (a symlink that escaped the checks above and pointed elsewhere is
-  # caught here). When the real path DIFFERS from the listed name — i.e. a
-  # component redirected it — screen the real relative path against the
-  # forbidden patterns too, so `alias/ok.txt -> .runtime/secret` can't ship a
-  # secret under an allowed name.
-  rp="$(cd "$(dirname -- "$f")" >/dev/null 2>&1 && pwd -P)/$(basename -- "$f")"
-  case "$rp" in
-    "$root"/*) rel="${rp#"$root"/}" ;;
-    *) die "Refusing a file that resolves outside the project root: $f" ;;
-  esac
-  if [ "$rel" != "$f" ] && [ "$rel" != ".env.example" ]; then
-    if is_forbidden "$rel"; then
-      die "Refusing a file whose real path resolves into an excluded or secret location: $f (resolves to $rel)"
-    else
-      rc=$?
-      [ "$rc" -eq 1 ] || die "Could not screen a source path (pattern-engine fault) — aborting (fail-closed)."
-    fi
-  fi
-  # Screen the LISTED path too — this is the name the archive member carries,
-  # so screening it here (not only the archive afterwards) is what stops a
-  # flattening/renaming zip option from smuggling it in under a clean name.
-  if [ "$f" != ".env.example" ]; then
-    if is_forbidden "$f"; then
-      blocked+="$f"$'\n'
-      continue
-    else
-      rc=$?
-      [ "$rc" -eq 1 ] || die "Could not screen a source path (pattern-engine fault) — aborting (fail-closed)."
-    fi
-  fi
-  safe+=("$f")
-done
-
-if [ -n "$blocked" ]; then
-  say "BLOCKED — these must not ship:"
-  printf '%s' "$blocked" >&2
-  blocked_hint
-  exit 1
-fi
-[ "${#safe[@]}" -gt 0 ] || die "No regular source files to package after safety checks."
-
-# --- Fresh, uniquely-named archive -----------------------------------------
-archive="mission-$(date -u +%Y%m%d-%H%M%S)-$$.zip"
-[ -e "$archive" ] && die "Refusing to reuse an existing $archive."
-# From here an archive may exist but is NOT yet validated. A scoped EXIT trap
-# removes it (and any temp dir) on ANY exit — a failed checker, a `set -e`
-# abort, a BLOCKED exit — so an unvalidated or rejected archive is never left
-# behind (R9-04). We clear the trap only after every check passes.
-exdir=""
-trap 'rm -f "$archive"; [ -n "$exdir" ] && rm -rf "$exdir"' EXIT
-# Store symlinks as links instead of following them (defence in depth; we also
-# rejected them above). Names are newline-free (checked above), so `-@` maps
-# one line to exactly one intended file.
-printf '%s\n' "${safe[@]}" | zip -q --symlinks "$archive" -@ || die "zip failed; no archive produced."
-
-# --- FAIL-CLOSED content gate ----------------------------------------------
-# Re-read the REAL archive. Any failure to enumerate it aborts (we never treat
-# an unknown outcome as success). Forbidden-path checks run FIRST; only a
-# root-level .env.example is exempt. (`unzip -Z1` renders non-ASCII names
-# lossily, which is harmless here: the forbidden patterns are ASCII, and the
-# real source paths were already screened by name above.)
-listing="$(unzip -Z1 "$archive")" || die "Could not read the archive to validate it — aborting (fail-closed)."
-[ -n "$listing" ] || die "Archive listing was empty — aborting (fail-closed)."
-
-forbidden=""
-while IFS= read -r entry; do
-  [ -z "$entry" ] && continue
-  case "$entry" in */) continue ;; esac       # a directory entry, not a file
-  [ "$entry" = ".env.example" ] && continue   # narrow, root-only exemption
-  if is_forbidden "$entry"; then
-    forbidden+="$entry"$'\n'
-  else
-    rc=$?
-    [ "$rc" -eq 1 ] || die "Could not screen an archive entry (pattern-engine fault) — aborting (fail-closed)."
-  fi
-done <<< "$listing"
-
-if [ -n "$forbidden" ]; then
-  say "BLOCKED — these must not ship:"
-  printf '%s' "$forbidden" >&2
-  blocked_hint
-  exit 1
-fi
-
-# EXACT membership — nothing added, dropped or renamed. We must NOT compare
-# `unzip -Z1`'s TEXT, because it renders non-ASCII names lossily (Apple shows
-# UTF-8 bytes as `?`), which would falsely reject a valid Unicode name such as
-# a Hebrew filename (R9-02). Instead EXTRACT the archive — extraction preserves
-# the real bytes on disk — and compare the extracted paths to the intended
-# list, byte-for-byte. Each `$(...)` is guarded so a checker fault aborts with a
-# diagnostic (and the trap deletes the archive).
-exdir="$(mktemp -d)" || die "Could not create a temp dir to validate the archive — aborting (fail-closed)."
-unzip -qq -o "$archive" -d "$exdir" >/dev/null 2>&1 || die "Could not extract the archive to validate it — aborting (fail-closed)."
-members="$( (cd "$exdir" && find . \( -type f -o -type l \) -print) | sed 's|^\./||' | LC_ALL=C sort )" || die "Could not enumerate the archive to validate it — aborting (fail-closed)."
-intended="$(printf '%s\n' "${safe[@]}" | LC_ALL=C sort)" || die "Could not enumerate the intended source list — aborting (fail-closed)."
-if [ "$members" != "$intended" ]; then
-  die "Archived files do not match the intended source list — aborting (fail-closed)."
-fi
-
-# All checks passed: keep the archive (clear the trap) and report.
-rm -rf "$exdir"; exdir=""
-trap - EXIT
-say "Packaged ${#safe[@]} source files into $archive"
-printf '%s\n' "$archive"
-```
-
-Run it and capture the archive name it prints — that's what you upload (in a
-non-git project, pass `--manifest files.txt` listing your source paths):
-
-```bash
-mission="$(bash "$S/package-mission.sh")" || exit 1   # fails closed; nothing to upload on error
-```
-
-Shipping a **static build on purpose** (a prebuilt `dist/`, `build/` or `out/`
-is the project)? Those directory names are blocked by default; add
-`--allow-build-output` to include them (list the exact files with `--manifest`,
-or run from the build folder so its `index.html` is at the root). It still
-blocks secrets, databases, logs, `node_modules` and `.git`, so the safeguards
-hold — it only stops treating build-output *names* as forbidden. One build-dir
-exception stays blocked even with the flag: `.next/cache` is a build cache, not
-a shippable artifact, so it's always excluded — ship `.next` without it.
-
-Check the rules in the section "Building for moonbase: a project that deploys first time" first: root layout, `PORT`, start
-command (Node), or the app object (Python).
+Package the project with the one packaging tool, `scripts/package-mission.sh`: the full steps and rules are in the section "Packaging a project" below.
 
 ### Step 3. New project, or new version?
 
@@ -975,6 +619,8 @@ truncated/malformed/unknown stream exits non-zero so you reconcile with the
 status endpoint instead of lying. Run the skill's own copy if it is on disk,
 otherwise save this exact script as `scripts/parse-deploy-result.sh` and commit
 it so CI runs the same tool:
+
+The commands below use `$S` and `$mission` from Step 2 (the section "Packaging a project" below).
 
 ```bash
 #!/usr/bin/env bash
@@ -2196,7 +1842,7 @@ references). A `.env.example` with placeholder, non-secret values is good to
 include — it's the one env file that's safe to ship.
 
 **Leave out** (the skill's one packaging tool, `scripts/package-mission.sh` in
-the section "Deploying for the user (when you can run commands)", keeps all of these out for you; use it):
+the section "Packaging a project", keeps all of these out for you; use it):
 - `node_modules` (moonbase installs dependencies itself),
 - Python virtualenvs and caches (`.venv/`, `venv/`, `__pycache__/`, `*.pyc`),
 - build output (`.next/`, `dist/`, `build/`; moonbase builds fresh),
@@ -2757,6 +2403,368 @@ job to the person who can't.
 Deploying a half-configured app is not a faster route to the finish. The person
 you're helping gets one first impression of their own work being online; make
 it one where it works.
+
+---
+
+## Packaging a project
+
+The skill ships **one** packaging tool, `scripts/package-mission.sh`, and the
+quickstart, this recipe and the CI example all run **that same file** — there
+is no second, looser packaging command anywhere. It builds a **fresh,
+uniquely-named** archive (it never updates or reuses one, so a stale zip can't
+carry an old `.env`), takes an explicit **source allowlist** (your git-tracked
+files, or `--manifest <file>` for a project that isn't in git), packages
+**regular files only** (symlinks are rejected — in any path component, since a
+directory symlink can point outside the project and ship its target under an
+allowed name — and every path must resolve inside the project root),
+**screens every source path before archiving** (so a flattening zip option like
+`ZIPOPT=-j` can't smuggle a forbidden file in under a clean name — the tool also
+clears `ZIPOPT`/`UNZIP`), and **fails closed**: it re-reads the real archive
+and aborts with a non-zero exit (deleting the archive) on **any** forbidden
+entry (a secret/`.env`, `node_modules`, a virtualenv, build output, a SQLite
+file or its `-wal`/`-shm`/`-journal` sidecar, runtime/upload data, or a nested
+copy), on an archived file set that doesn't **equal** the intended source list,
+**or any tool/parse failure** — an unknown inspection outcome is never
+treated as success. What it does **not** do: catch a secret hardcoded *inside* a
+source file — that's still on you (moonbase also blocks `hardcoded_secret_detected`
+server-side). A printed `unzip -l` listing is **not** a gate.
+
+If your tool has the skill installed, run the shipped file directly
+(`.claude/skills/moonbase/scripts/package-mission.sh`). Otherwise save this
+exact script as `scripts/package-mission.sh` in the project (commit it, so CI
+runs the identical tool — see the section "The deploy API, CI and GitHub Actions"). The commands below use
+`S` for the folder that holds the two scripts: run them from the project
+folder and set `S=.claude/skills/moonbase/scripts` (skill installed) or
+`S=scripts` (saved into the project).
+
+```bash
+#!/usr/bin/env bash
+# moonbase project packager — the ONE packaging tool for the whole skill.
+# The quickstart, the deploy recipe and the CI example all run THIS file.
+#
+# Safety contract (what the gate does and does NOT promise):
+#   - FRESH, uniquely-named archive — never updates or reuses one.
+#   - Explicit SOURCE allowlist: your git-tracked files, or `--manifest <file>`
+#     (one path per line) for a project that isn't in git. The git file list is
+#     only trusted when `git ls-files` EXITS 0 — a lister that dies mid-stream
+#     (exit 128) must never yield a "successful" but INCOMPLETE archive.
+#   - Regular files only: symlinks are REJECTED — not just a final-component
+#     symlink, but a symlink in ANY path component (a directory symlink like
+#     `alias -> .runtime` would otherwise ship `alias/secret` from an excluded
+#     dir under an allowed name). Every entry's CANONICAL (realpath) path must
+#     resolve INSIDE the project root and must not resolve into an excluded or
+#     secret location. Submodule contents and directory symlinks are not
+#     packaged.
+#   - Newline/carriage-return filenames are REJECTED: the archiver (`zip -@`)
+#     and the re-read gate (`unzip -Z1`) are both line-oriented, so a name with
+#     an embedded newline could smuggle an unlisted file past the gate while
+#     the intended file is left out (R6-02).
+#   - EVERY source path is screened BEFORE archiving (not only the archived
+#     member names), and the archiver's option strings (ZIPOPT/UNZIP…) are
+#     cleared, so a flattening option like `ZIPOPT=-j` cannot rename
+#     `.runtime/x` to a clean `x` and slip it past a gate that only reads the
+#     archived names (R8-01).
+#   - FAILS CLOSED: the forbidden-path gate is a pure-shell pattern match (no
+#     external checker whose error exit could be misread as "nothing
+#     forbidden"), the archive is re-read, and ANY tool/parse/pattern failure,
+#     any forbidden entry, or an archived file set that doesn't EQUAL the
+#     intended source list, ABORTS with a non-zero exit and deletes the
+#     archive. An unknown outcome is never treated as success (R6-01).
+# The gate stops dependencies, build output, virtualenvs, runtime data and
+# obvious secrets (`.env`). It is NOT a secrets scanner: it cannot catch a
+# secret a developer hardcoded inside a source file — that is the uploader's
+# responsibility (moonbase also blocks `hardcoded_secret_detected` server-side).
+#
+# Usage:  archive="$(bash package-mission.sh)" || exit 1      # git mode
+#         archive="$(bash package-mission.sh --manifest files.txt)" || exit 1
+#         # ship a static build dir on purpose (secrets/deps still blocked):
+#         archive="$(bash package-mission.sh --manifest files.txt --allow-build-output)" || exit 1
+#         # then upload "$archive" (stdout is only the archive name on success)
+set -euo pipefail
+
+say() { printf '%s\n' "$*" >&2; }           # human output on stderr; stdout = archive name
+die() { say "$@"; exit 1; }
+
+# The hint under a BLOCKED list. Don't tell the user to re-pass a flag they
+# already passed: once --allow-build-output is on, remaining blocks are the
+# always-excluded set (build caches, secrets, databases, node_modules).
+blocked_hint() {
+  say "Remove them (git rm --cached <file>, add to .gitignore)."
+  if [ "${allow_build_output:-0}" -eq 1 ]; then
+    say "These stay excluded even with --allow-build-output: build caches"
+    say "(e.g. .next/cache), secrets, databases, logs, node_modules and .git."
+  else
+    say "To ship a static build directory (dist/, build/, out/) on purpose,"
+    say "re-run with --allow-build-output — it still blocks build caches"
+    say "(.next/cache), secrets, databases and node_modules."
+  fi
+}
+
+# Neutralise env-configured option strings. ZIPOPT=-j would make Info-ZIP
+# FLATTEN directories, so `.runtime/x` would ship as `x` and slip past a gate
+# that only checks archived member names; UNZIP/UNZIPOPT could likewise distort
+# the validation listing. Clear them so the tool sees real paths (R8-01).
+unset ZIP ZIPOPT UNZIP UNZIPOPT
+
+# Prerequisites must exist, or we ABORT — a missing checker must never be read
+# as "nothing forbidden found".
+command -v zip   >/dev/null 2>&1 || die "zip is required but not installed."
+command -v unzip >/dev/null 2>&1 || die "unzip is required but not installed (needed to validate the archive)."
+
+# --- Arguments --------------------------------------------------------------
+# --manifest <file>      explicit source list for a project that isn't in git
+# --allow-build-output   intentionally ship a static build directory (dist/,
+#                        build/, out/, .next/, coverage/). Secrets, databases,
+#                        logs, node_modules, virtualenvs, caches and .git stay
+#                        blocked (R6-05: without this the "ship a build dir"
+#                        advice was false — every mode blocked those names).
+manifest=""
+allow_build_output=0
+while [ "$#" -gt 0 ]; do
+  arg="${1:-}"
+  case "$arg" in
+    --manifest)
+      manifest="${2:-}"
+      { [ -n "$manifest" ] && [ -f "$manifest" ]; } || die "--manifest needs a readable file listing your source paths, one per line."
+      shift 2 ;;
+    --allow-build-output)
+      allow_build_output=1
+      shift ;;
+    *)
+      die "Unknown argument: $arg (use --manifest <file> and/or --allow-build-output)." ;;
+  esac
+done
+
+# --- Forbidden-path test (defined early: used to screen CANONICAL source paths
+#     BEFORE archiving, and again on the real archive listing AFTER) ----------
+# Pure-shell pattern match, so there is NO external checker whose error exit
+# could be read as "nothing forbidden" (R6-01: the old `grep -Eiq` inside an
+# `if` sent grep's exit 2 — a tool error — down the same "allowed" branch as
+# exit 1 — no match). `[[ =~ ]]` yields 0 match / 1 no-match / 2 bad-regex; 2
+# cannot happen for these constant patterns, and is_forbidden ABORTS on it.
+#   ALWAYS blocked (even with --allow-build-output): secrets, databases, logs,
+#   node_modules, virtualenvs, `.next/cache`, .git, runtime/upload data.
+#   BUILD OUTPUT (.next|dist|build|out|coverage): blocked by default; allowed
+#   only with --allow-build-output, to ship a static build on purpose — but
+#   `.next/cache` stays blocked even then (a build cache, never a shippable
+#   artifact).
+always_re='(^|/)(node_modules|\.?venv|__pycache__|\.git|uploads|\.runtime)/|(^|/)\.next/cache/|(^|/)\.env($|\.)|\.(sqlite[0-9]?.*|db|pyc|log)$|(-journal|-wal|-shm)$'
+build_re='(^|/)(\.next|dist|build|out|coverage)/'
+
+# 0 = forbidden, 1 = allowed, 2 = pattern-engine fault (caller aborts).
+is_forbidden() {
+  local e=${1:-} rc
+  shopt -s nocasematch
+  if [[ $e =~ $always_re ]]; then rc=0; else rc=$?; fi
+  if [ "$rc" -eq 0 ]; then shopt -u nocasematch; return 0; fi
+  if [ "$rc" -ne 1 ]; then shopt -u nocasematch; return 2; fi
+  if [ "$allow_build_output" -eq 0 ]; then
+    if [[ $e =~ $build_re ]]; then rc=0; else rc=$?; fi
+    if [ "$rc" -eq 0 ]; then shopt -u nocasematch; return 0; fi
+    if [ "$rc" -ne 1 ]; then shopt -u nocasematch; return 2; fi
+  fi
+  shopt -u nocasematch
+  return 1
+}
+
+# Reject a symlink in ANY component of a path, not only the final one. A
+# directory symlink (e.g. `alias -> .runtime`) would otherwise let a listed
+# path like `alias/customer.txt` ship a file from an excluded/secret dir under
+# an allowed name. Walks components with parameter expansion (no word-splitting,
+# so a name with `*` or IFS bytes can't glob or re-split).
+reject_symlink_components() {
+  local p="${1:-}" partial="" comp rest="${1:-}"
+  while [ -n "$rest" ]; do
+    comp="${rest%%/*}"
+    if [ "$comp" = "$rest" ]; then rest=""; else rest="${rest#*/}"; fi
+    [ -z "$comp" ] && continue
+    partial="${partial:+$partial/}$comp"
+    if [ -L "$partial" ]; then
+      die "Refusing a path that passes through a symlink (it can ship a file from outside the project or from an excluded dir): $p"
+    fi
+  done
+}
+
+# --- Source allowlist -------------------------------------------------------
+include=()
+if [ -n "$manifest" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"                        # tolerate a CRLF-authored manifest
+    case "$line" in ""|"#"*) continue ;; esac   # skip blanks and comments
+    include+=("$line")
+  done < "$manifest"
+elif git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  # Capture the file list to a temp file and CHECK the producer's EXIT STATUS
+  # before trusting it. A `git ls-files` that emits some names then fails (e.g.
+  # exits 128) must ABORT — never yield a "successful" but INCOMPLETE archive.
+  # The temp file keeps the output NUL-separated (command substitution would
+  # strip the NUL bytes and mangle the names).
+  gitlist="$(mktemp)" || die "Could not create a temp file for the git file list."
+  if ! git ls-files -z >"$gitlist"; then
+    rm -f "$gitlist"
+    die "git ls-files failed — refusing to package an incomplete file list."
+  fi
+  # NUL-separated: a filename's exact bytes, never split or mangled (paired
+  # with the newline/CR rejection below, which keeps those bytes safe to feed
+  # to the line-oriented archiver and gate).
+  while IFS= read -r -d '' f; do include+=("$f"); done < "$gitlist"
+  rm -f "$gitlist"
+else
+  die "Not a git repository and no --manifest given. Either run from a git repo (git init && git add your source), or pass --manifest <file> listing the source paths to ship."
+fi
+
+# A root-level .env.example (placeholders, not secrets) is the one env file
+# allowed. Add it if present and not already listed.
+if [ -f .env.example ]; then
+  case " ${include[*]} " in *" .env.example "*) : ;; *) include+=(".env.example") ;; esac
+fi
+[ "${#include[@]}" -gt 0 ] || die "No source files to package."
+
+# --- Keep only regular files that resolve INSIDE the project root, and screen
+# --- every SOURCE path against the forbidden list before it can be archived.
+root="$(pwd -P)"
+safe=()
+blocked=""
+for f in "${include[@]}"; do
+  case "$f" in
+    *$'\n'*|*$'\r'*) die "Refusing a path with a newline or carriage return — it could smuggle an unlisted file past the gate." ;;
+    /*|../*|*/../*|*/..) die "Refusing unsafe path in the source list: $f" ;;
+  esac
+  [ -e "$f" ] || die "Listed source file is missing: $f"
+  if [ -L "$f" ]; then
+    die "Refusing to package a symlink (it can point outside the project and ship its target): $f"
+  fi
+  # A symlink anywhere ABOVE the file is just as dangerous as the file itself.
+  reject_symlink_components "$f"
+  if [ ! -f "$f" ]; then
+    say "Skipping non-regular entry (directory, submodule or special file): $f"
+    continue
+  fi
+  # Screen the CANONICAL (realpath) path. It must resolve INSIDE the project
+  # root (a symlink that escaped the checks above and pointed elsewhere is
+  # caught here). When the real path DIFFERS from the listed name — i.e. a
+  # component redirected it — screen the real relative path against the
+  # forbidden patterns too, so `alias/ok.txt -> .runtime/secret` can't ship a
+  # secret under an allowed name.
+  rp="$(cd "$(dirname -- "$f")" >/dev/null 2>&1 && pwd -P)/$(basename -- "$f")"
+  case "$rp" in
+    "$root"/*) rel="${rp#"$root"/}" ;;
+    *) die "Refusing a file that resolves outside the project root: $f" ;;
+  esac
+  if [ "$rel" != "$f" ] && [ "$rel" != ".env.example" ]; then
+    if is_forbidden "$rel"; then
+      die "Refusing a file whose real path resolves into an excluded or secret location: $f (resolves to $rel)"
+    else
+      rc=$?
+      [ "$rc" -eq 1 ] || die "Could not screen a source path (pattern-engine fault) — aborting (fail-closed)."
+    fi
+  fi
+  # Screen the LISTED path too — this is the name the archive member carries,
+  # so screening it here (not only the archive afterwards) is what stops a
+  # flattening/renaming zip option from smuggling it in under a clean name.
+  if [ "$f" != ".env.example" ]; then
+    if is_forbidden "$f"; then
+      blocked+="$f"$'\n'
+      continue
+    else
+      rc=$?
+      [ "$rc" -eq 1 ] || die "Could not screen a source path (pattern-engine fault) — aborting (fail-closed)."
+    fi
+  fi
+  safe+=("$f")
+done
+
+if [ -n "$blocked" ]; then
+  say "BLOCKED — these must not ship:"
+  printf '%s' "$blocked" >&2
+  blocked_hint
+  exit 1
+fi
+[ "${#safe[@]}" -gt 0 ] || die "No regular source files to package after safety checks."
+
+# --- Fresh, uniquely-named archive -----------------------------------------
+archive="mission-$(date -u +%Y%m%d-%H%M%S)-$$.zip"
+[ -e "$archive" ] && die "Refusing to reuse an existing $archive."
+# From here an archive may exist but is NOT yet validated. A scoped EXIT trap
+# removes it (and any temp dir) on ANY exit — a failed checker, a `set -e`
+# abort, a BLOCKED exit — so an unvalidated or rejected archive is never left
+# behind (R9-04). We clear the trap only after every check passes.
+exdir=""
+trap 'rm -f "$archive"; [ -n "$exdir" ] && rm -rf "$exdir"' EXIT
+# Store symlinks as links instead of following them (defence in depth; we also
+# rejected them above). Names are newline-free (checked above), so `-@` maps
+# one line to exactly one intended file.
+printf '%s\n' "${safe[@]}" | zip -q --symlinks "$archive" -@ || die "zip failed; no archive produced."
+
+# --- FAIL-CLOSED content gate ----------------------------------------------
+# Re-read the REAL archive. Any failure to enumerate it aborts (we never treat
+# an unknown outcome as success). Forbidden-path checks run FIRST; only a
+# root-level .env.example is exempt. (`unzip -Z1` renders non-ASCII names
+# lossily, which is harmless here: the forbidden patterns are ASCII, and the
+# real source paths were already screened by name above.)
+listing="$(unzip -Z1 "$archive")" || die "Could not read the archive to validate it — aborting (fail-closed)."
+[ -n "$listing" ] || die "Archive listing was empty — aborting (fail-closed)."
+
+forbidden=""
+while IFS= read -r entry; do
+  [ -z "$entry" ] && continue
+  case "$entry" in */) continue ;; esac       # a directory entry, not a file
+  [ "$entry" = ".env.example" ] && continue   # narrow, root-only exemption
+  if is_forbidden "$entry"; then
+    forbidden+="$entry"$'\n'
+  else
+    rc=$?
+    [ "$rc" -eq 1 ] || die "Could not screen an archive entry (pattern-engine fault) — aborting (fail-closed)."
+  fi
+done <<< "$listing"
+
+if [ -n "$forbidden" ]; then
+  say "BLOCKED — these must not ship:"
+  printf '%s' "$forbidden" >&2
+  blocked_hint
+  exit 1
+fi
+
+# EXACT membership — nothing added, dropped or renamed. We must NOT compare
+# `unzip -Z1`'s TEXT, because it renders non-ASCII names lossily (Apple shows
+# UTF-8 bytes as `?`), which would falsely reject a valid Unicode name such as
+# a Hebrew filename (R9-02). Instead EXTRACT the archive — extraction preserves
+# the real bytes on disk — and compare the extracted paths to the intended
+# list, byte-for-byte. Each `$(...)` is guarded so a checker fault aborts with a
+# diagnostic (and the trap deletes the archive).
+exdir="$(mktemp -d)" || die "Could not create a temp dir to validate the archive — aborting (fail-closed)."
+unzip -qq -o "$archive" -d "$exdir" >/dev/null 2>&1 || die "Could not extract the archive to validate it — aborting (fail-closed)."
+members="$( (cd "$exdir" && find . \( -type f -o -type l \) -print) | sed 's|^\./||' | LC_ALL=C sort )" || die "Could not enumerate the archive to validate it — aborting (fail-closed)."
+intended="$(printf '%s\n' "${safe[@]}" | LC_ALL=C sort)" || die "Could not enumerate the intended source list — aborting (fail-closed)."
+if [ "$members" != "$intended" ]; then
+  die "Archived files do not match the intended source list — aborting (fail-closed)."
+fi
+
+# All checks passed: keep the archive (clear the trap) and report.
+rm -rf "$exdir"; exdir=""
+trap - EXIT
+say "Packaged ${#safe[@]} source files into $archive"
+printf '%s\n' "$archive"
+```
+
+Run it and capture the archive name it prints — that's what you upload (in a
+non-git project, pass `--manifest files.txt` listing your source paths):
+
+```bash
+mission="$(bash "$S/package-mission.sh")" || exit 1   # fails closed; nothing to upload on error
+```
+
+Shipping a **static build on purpose** (a prebuilt `dist/`, `build/` or `out/`
+is the project)? Those directory names are blocked by default; add
+`--allow-build-output` to include them (list the exact files with `--manifest`,
+or run from the build folder so its `index.html` is at the root). It still
+blocks secrets, databases, logs, `node_modules` and `.git`, so the safeguards
+hold — it only stops treating build-output *names* as forbidden. One build-dir
+exception stays blocked even with the flag: `.next/cache` is a build cache, not
+a shippable artifact, so it's always excluded — ship `.next` without it.
+
+Check the rules in the section "Building for moonbase: a project that deploys first time" first: root layout, `PORT`, start
+command (Node), or the app object (Python).
 
 ---
 

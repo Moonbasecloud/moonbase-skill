@@ -168,7 +168,7 @@ references). A `.env.example` with placeholder, non-secret values is good to
 include — it's the one env file that's safe to ship.
 
 **Leave out** (the skill's one packaging tool, `scripts/package-mission.sh` in
-`deploy-for-the-user.md`, keeps all of these out for you; use it):
+`packaging.md`, keeps all of these out for you; use it):
 - `node_modules` (moonbase installs dependencies itself),
 - Python virtualenvs and caches (`.venv/`, `venv/`, `__pycache__/`, `*.pyc`),
 - build output (`.next/`, `dist/`, `build/`; moonbase builds fresh),
