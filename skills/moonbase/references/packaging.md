@@ -1,7 +1,7 @@
 # Packaging a project
 
 The skill ships **one** packaging tool, `scripts/package-mission.sh`, and the
-quickstart, this recipe and the CI example all run **that same file** — there
+quickstart, these steps and the CI example all run **that same file** — there
 is no second, looser packaging command anywhere. It builds a **fresh,
 uniquely-named** archive (it never updates or reuses one, so a stale zip can't
 carry an old `.env`), takes an explicit **source allowlist** (your git-tracked
@@ -357,4 +357,3 @@ a shippable artifact, so it's always excluded — ship `.next` without it.
 
 Check the rules in `building-for-moonbase.md` first: root layout, `PORT`, start
 command (Node), or the app object (Python).
-
