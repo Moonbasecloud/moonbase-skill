@@ -342,9 +342,9 @@ moonbase is down. moonbase's current status is at
 
 ## Skill version
 
-**moonbase skill — revision r135, 2026-12-04.** This version and date are the
+**moonbase skill — revision r136, 2026-12-04.** This version and date are the
 source of truth for which build you're running; don't infer it from a download
-filename. r135 (2026-12-04): the packaging reference says "these steps". r134 (2026-12-04): verify_domain's cooldown also carries retry_after_sec. r133 (2026-12-04): rate_limited has one body for every source, and the connector error carries retry_after_sec. r132 (2026-12-04): a large upload that didn't start has its own row. r131 (2026-12-04): the packaging steps moved to references/packaging.md. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
+filename. r136 (2026-12-04): a saved PORT, NODE_ENV or NEXT_TELEMETRY_DISABLED can be deleted on every path. r135 (2026-12-04): the packaging reference says "these steps". r134 (2026-12-04): verify_domain's cooldown also carries retry_after_sec. r133 (2026-12-04): rate_limited has one body for every source, and the connector error carries retry_after_sec. r132 (2026-12-04): a large upload that didn't start has its own row. r131 (2026-12-04): the packaging steps moved to references/packaging.md. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
 
 ---
 
@@ -1478,8 +1478,9 @@ nothing was saved under that name. A moonbase-managed name is refused with
 `MOONSERVER_*`, `*_LIVE_URL`, and a saved name whose `source` is `engine` (such
 as a moonbase database's `DATABASE_URL`). A batch `PUT` that includes one
 writes nothing. The runtime defaults `PORT`, `NODE_ENV` and
-`NEXT_TELEMETRY_DISABLED` can be set with a `PUT`; a `DELETE` of one is refused
-with the same code. A replacement and a deletion are each recorded in
+`NEXT_TELEMETRY_DISABLED` can be set with a `PUT` and deleted with a `DELETE`;
+after a deletion the next deploy uses moonbase's own default (moonbase always
+sets `PORT` itself). A replacement and a deletion are each recorded in
 the project's Activity log by name only. Both apply on the next deploy.
 
 After an acknowledged write, deploy or redeploy so the app loads the saved
@@ -3197,9 +3198,10 @@ While database setup is pending, `DATABASE_URL` writes can also return
 While database setup is pending, a deploy can include
 `managed_database_attach_pending` in its error message. Wait for setup to finish
 before retrying the deploy.
-The runtime defaults `PORT`, `NODE_ENV` and `NEXT_TELEMETRY_DISABLED` can still
-be set or replaced with `set_env` or the env API; this screen shows them without
-Replace or Delete, and they can't be deleted.
+A saved `PORT`, `NODE_ENV` or `NEXT_TELEMETRY_DISABLED` is the project's own
+value: it can be replaced or deleted on this screen, with `set_env` and
+`delete_env`, or through the env API. After a deletion the next deploy uses
+moonbase's own default.
 
 The link `https://app.moonbase.cloud/missions/<id>#env-vars` opens this
 screen directly. Over the connector, `list_env`, `set_env` and `delete_env`
@@ -4187,7 +4189,7 @@ it.
 |---|---|---|
 | `no_vars` | No variables sent | No variables in the request. Send at least one `KEY: value` pair. |
 | `key_invalid_format` | Name isn't valid | A name is missing or isn't a valid variable name (a letter or underscore, then letters, digits or underscores, no surrounding spaces). Fix the name in `key` and send again. |
-| `platform_var_managed` | Set by moonbase | moonbase sets this variable itself (a name starting with `MOONBASE_` or `MOONSERVER_`, a name ending in `_LIVE_URL`, or a managed database's `DATABASE_URL`), so it can't be set, replaced or deleted. `PORT` and `NODE_ENV` can be set, but deleting them is refused. Leave it out. |
+| `platform_var_managed` | Set by moonbase | moonbase sets this variable itself (a name starting with `MOONBASE_` or `MOONSERVER_`, a name ending in `_LIVE_URL`, or a managed database's `DATABASE_URL`), so it can't be set, replaced or deleted. Leave it out. |
 | `value_required` | Value is empty | A value is empty. Send a non-empty value, or delete the variable instead. |
 | `value_too_long` | Value too long | A value is longer than 32,000 characters. Shorten it. |
 | `value_has_newline` | Value has a line break | A value contains a line break; values use a single line. Send it on one line (for example, base64-encode a multi-line key and decode it in the app). |

@@ -420,8 +420,9 @@ nothing was saved under that name. A moonbase-managed name is refused with
 `MOONSERVER_*`, `*_LIVE_URL`, and a saved name whose `source` is `engine` (such
 as a moonbase database's `DATABASE_URL`). A batch `PUT` that includes one
 writes nothing. The runtime defaults `PORT`, `NODE_ENV` and
-`NEXT_TELEMETRY_DISABLED` can be set with a `PUT`; a `DELETE` of one is refused
-with the same code. A replacement and a deletion are each recorded in
+`NEXT_TELEMETRY_DISABLED` can be set with a `PUT` and deleted with a `DELETE`;
+after a deletion the next deploy uses moonbase's own default (moonbase always
+sets `PORT` itself). A replacement and a deletion are each recorded in
 the project's Activity log by name only. Both apply on the next deploy.
 
 After an acknowledged write, deploy or redeploy so the app loads the saved

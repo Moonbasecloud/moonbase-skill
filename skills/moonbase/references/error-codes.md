@@ -45,7 +45,7 @@ it.
 |---|---|---|
 | `no_vars` | No variables sent | No variables in the request. Send at least one `KEY: value` pair. |
 | `key_invalid_format` | Name isn't valid | A name is missing or isn't a valid variable name (a letter or underscore, then letters, digits or underscores, no surrounding spaces). Fix the name in `key` and send again. |
-| `platform_var_managed` | Set by moonbase | moonbase sets this variable itself (a name starting with `MOONBASE_` or `MOONSERVER_`, a name ending in `_LIVE_URL`, or a managed database's `DATABASE_URL`), so it can't be set, replaced or deleted. `PORT` and `NODE_ENV` can be set, but deleting them is refused. Leave it out. |
+| `platform_var_managed` | Set by moonbase | moonbase sets this variable itself (a name starting with `MOONBASE_` or `MOONSERVER_`, a name ending in `_LIVE_URL`, or a managed database's `DATABASE_URL`), so it can't be set, replaced or deleted. Leave it out. |
 | `value_required` | Value is empty | A value is empty. Send a non-empty value, or delete the variable instead. |
 | `value_too_long` | Value too long | A value is longer than 32,000 characters. Shorten it. |
 | `value_has_newline` | Value has a line break | A value contains a line break; values use a single line. Send it on one line (for example, base64-encode a multi-line key and decode it in the app). |

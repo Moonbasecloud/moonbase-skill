@@ -88,9 +88,10 @@ While database setup is pending, `DATABASE_URL` writes can also return
 While database setup is pending, a deploy can include
 `managed_database_attach_pending` in its error message. Wait for setup to finish
 before retrying the deploy.
-The runtime defaults `PORT`, `NODE_ENV` and `NEXT_TELEMETRY_DISABLED` can still
-be set or replaced with `set_env` or the env API; this screen shows them without
-Replace or Delete, and they can't be deleted.
+A saved `PORT`, `NODE_ENV` or `NEXT_TELEMETRY_DISABLED` is the project's own
+value: it can be replaced or deleted on this screen, with `set_env` and
+`delete_env`, or through the env API. After a deletion the next deploy uses
+moonbase's own default.
 
 The link `https://app.moonbase.cloud/missions/<id>#env-vars` opens this
 screen directly. Over the connector, `list_env`, `set_env` and `delete_env`
