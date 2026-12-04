@@ -549,7 +549,7 @@ branch that matches, in this order:
 - **Retryable — by explicit code only** (never inferred from a category). The
   complete retryable set is:
   - *Before the stream* (JSON error): `rate_limited` (429),
-    `deploy_in_progress` (409), `internal` (500), `service_draining` (503),
+    `deploy_queue_full` (429), `deploy_in_progress` (409), `internal` (500), `service_draining` (503),
     `scanner_unavailable` (503), `scan_incomplete` (503).
   - *In the stream* (`error` event): `friendly.code` is one of `deploy_timeout`,
     `moonserver_5xx`, `moonserver_unreachable`, `pypi_unreachable`, or

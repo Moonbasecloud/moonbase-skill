@@ -3,6 +3,10 @@
 All notable changes to the moonbase skill are documented here. Versions track
 the live moonbase skill's revision (rNN).
 
+## r137 — 2026-12-04
+
+Synced to the live moonbase skill, revision r137.
+
 ## r136 — 2026-12-04
 
 Synced to the live moonbase skill, revision r136.

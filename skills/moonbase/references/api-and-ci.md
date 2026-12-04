@@ -181,7 +181,7 @@ stream, or the `error` code + HTTP status before it — never on a title, the ra
 Exactly one branch per attempt:
 
 - **Retryable — by explicit code only.** Before the stream: `429 rate_limited`,
-  `409 deploy_in_progress`, `500 internal`, `503 service_draining`,
+  `429 deploy_queue_full`, `409 deploy_in_progress`, `500 internal`, `503 service_draining`,
   `503 upload_check_busy`, `503 deployment_maintenance`, `scanner_unavailable`,
   `scan_incomplete`. In the stream: `friendly.code` is
   one of `deploy_timeout`, `moonserver_5xx`, `moonserver_unreachable`,
