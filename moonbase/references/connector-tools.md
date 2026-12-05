@@ -77,6 +77,7 @@ check_project reports environment-variable names only. env_vars_referenced lists
 - `verify_domain`: runs moonbase's DNS check for a domain now.
 - `remove_domain`: removes a custom domain.
 - `pause_project`: takes a project offline.
+  If pause_project says it couldn't confirm the pause yet, don't call it again right away; check project_info in a few minutes.
 - `resume_project`: brings a paused project back online.
 - `set_password`: saves or replaces the visitor password (owner only).
 - `remove_password`: deletes it and turns protection off (owner only).
