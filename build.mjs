@@ -134,7 +134,7 @@ export function buildCore(dir = SKILL_DIR) {
   const { body, titles } = readSkill(dir);
   const blocks = [...body.matchAll(/<!-- core -->\n([\s\S]*?)<!-- \/core -->/g)].map((m) => m[1].trim());
   if (!blocks.length) throw new Error("SKILL.md has no <!-- core --> blocks");
-  return relinker(titles, " of the moonbase guide")(blocks.join("\n\n")) + "\n";
+  return relinker(titles, " of the guide")(blocks.join("\n\n")) + "\n";
 }
 
 /** Only the named "## " sections of the core ("" = the text before the first heading). */

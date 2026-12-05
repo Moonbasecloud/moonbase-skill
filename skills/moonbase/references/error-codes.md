@@ -4,6 +4,8 @@ The codes moonbase can return, with what each means and what to do. Symptoms wit
 
 ## Every error moonbase can show at deploy time
 
+An `error_code` of null (in deploy_status, last_failed_attempt or a queued deploy's receipt) means moonbase couldn't classify the failure. Follow the guidance and `next_tool` that come with it; never guess a code.
+
 Title = what moonbase shows in the browser. Code = what the API returns (in
 `error` before the stream, or in the `error` event's `code`). Retry ✓ =
 safe to try again after waiting.
