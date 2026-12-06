@@ -21,7 +21,7 @@ refreshing or sharing that link keeps you on the same project.
 |---|---|---|
 | **Live** | Online and serving visitors | Nothing. Share the link. |
 | **Paused** | You paused it. Visitors see a "This app is paused" page | Resume it from Mission Control |
-| **Deploying** | A new version is building | Wait. The old version keeps serving. |
+| **Deploying** | A new project's first deploy is in progress or not yet confirmed. The link may not open yet. If it already opens, that version is live and the status has not caught up. | Wait, or open the link to check. |
 
 A free project with a server part goes to sleep after about 30 minutes without visitors: it is sleeping (the status still shows Live; Mission Control shows SLEEPING), and the next visit wakes it.
 
