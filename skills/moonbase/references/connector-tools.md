@@ -70,7 +70,7 @@ check_project reports environment-variable names only. env_vars_referenced lists
 - `create_upload`: a single-use upload link and shell command.
 - `upload_files`: sends files over the connector in batches.
 - `commit_upload`: publishes the files sent with `upload_files`. A recorded outcome returned with `already_committed: true` starts no new publication and is read before launch-budget checks. Generated password values are not replayed.
-- `rollback`: makes an earlier version live again.
+- `rollback`: makes an earlier version with saved source live again.
 - `set_env`: sets environment variables.
 - `delete_env`: deletes one environment variable.
 - `add_domain`: adds a custom domain.

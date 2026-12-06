@@ -31,7 +31,8 @@ deployed, its size and framework, with the live one marked.
    becomes the live version.*
 
 The honest limit: moonbase keeps the stored ZIP for each project's most
-recent versions and always for the live one. Older versions stay
+recent versions and always for the live one, when its source was saved.
+Older versions, and a version recorded without its source, stay
 listed but can't be restored or downloaded. If the user may want an old
 build later, they should keep that ZIP themselves.
 
