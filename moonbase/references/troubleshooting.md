@@ -274,3 +274,8 @@ Say you're not sure, point to https://moonbase.cloud/docs/troubleshooting and
 https://moonbase.cloud/docs/deploy-wont-work, and to support with the Error ID
 (`safety-and-support.md`). A confident wrong answer is worse than "let's ask
 support".
+
+| Code | Meaning |
+|---|---|
+| `source_download_invalid` | The source download link could not be prepared, or it is invalid, already used or expired. Call download_source again for a new link. If it keeps happening, reconnect MoonBase. |
+| `source_download_unavailable` | The source download could not be completed. Call download_source for a new credential. |

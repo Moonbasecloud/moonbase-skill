@@ -168,3 +168,6 @@ What r7 carried forward from r6:
   the peer), not just encrypt the connection.
 - Check a project's password state before calling it private, and treat the
   packaging gate as a filename filter, not a secrets scanner.
+
+
+download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to the download limits (100 MiB, 300 MiB unpacked), or with delivery: download, it returns download_url, method, headers and curl for one attempt to download the filtered source. Read references/connector-tools.md for the filtered source and single-use shell download.

@@ -124,4 +124,10 @@ An app with a database keeps the default (no `database` argument), and its deplo
 For a full small text-only version, `deploy` also accepts `files` instead of `changes`; do not combine them.
 <!-- /first-deploy-example -->
 
+
+
+
+download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to the download limits (100 MiB, 300 MiB unpacked), or with delivery: download, it returns download_url, method, headers and curl for one attempt to download the filtered source. Run that command only in a shell that can reach download_url. The credential expires within 10 minutes and may be used up by an interrupted or failed attempt; call download_source again for a new one, not an automatic replay. versions_page opens the project's Versions screen. The owner's signed-in full-source download is separate and can include secret files; do not substitute it for the filtered agent download.
+
+
 Where moonbase has turned importing on, the connector also lists `import_database`, under its own permission (Replace a database), and `import_status`, under Read projects. `import_database` prepares the move and returns `start_page`, where the person starts the import in the moonbase app; no import starts from chat.

@@ -161,7 +161,7 @@ Show the exact limit from the **structured fields** (`reason`, and
 | `retry_cooldown` | Domain check on cooldown | `verify_domain`: this domain failed its certificate setup less than a minute ago. Nothing was checked or changed. Call `verify_domain` again after `retry_after_sec` seconds (`retry_after` is the older name of the same field, kept for now); the domain's state is also on the Domains page in moonbase (`dashboard_url`). |
 | `archive_not_found` | Stored copy missing | `download_source`: the stored archive of this version is missing or empty, so no source was returned. The person can look at the project in the moonbase dashboard. |
 | `archive_parity_pending` | Version has no stored copy | No source was saved for this version (it was created before moonbase stored archives, or recorded without its source), so there is no stored copy to download (`download_source`), rebuild (`redeploy`) or roll back to (`rollback`). Upload the project again as a new deploy to get a version that has one. |
-| `source_too_large` | Source too large to return here | The version's source is too big for `download_source` to return in the chat (the message says its size in MB). Nothing was returned. The person downloads the full source from the project's page in the moonbase dashboard. |
+| `source_too_large` | Source exceeds safe download limits | No source was returned. The owner can download the full source while signed in to moonbase from versions_page. |
 | `source_unreadable` | Source couldn't be read here | `download_source` couldn't read this version's archive here, so it returned nothing. The person downloads the full source from the project's page in the moonbase dashboard. |
 | `not_available` (from `launch_check`) | Launch check not turned on | The Launch check is not turned on for this project. moonbase turns it on project by project, so nothing is wrong with the project, and waiting or deploying again doesn't change it. The project's live state is in `deploy_status`, and the live address can be opened and read directly. |
 | `checked_recently` | Address checked too often just now | This address was checked too often in the last few minutes (the limit counts checks from all accounts, so it can be reached without this person's own checks). `retry_after_sec` says how long to wait. Try again after that; don't loop. |
@@ -231,3 +231,10 @@ when the notice comes down, not a promise of when any work ends. The notice
 alone does not stop deploys; a refusal still says why in its own code.
 During a maintenance window, call `platform_status` to read the notice.
 While deploys are paused, do not start duplicate deploys or change database settings; deploy once again when the window ends.
+
+| Code | Meaning |
+|---|---|
+| `source_download_invalid` | The source download link could not be prepared, or it is invalid, already used or expired. Call download_source again for a new link. If it keeps happening, reconnect MoonBase. |
+| `source_download_unavailable` | The source download could not be completed. Call download_source for a new credential. |
+
+source_download_invalid: The source download link could not be prepared, or it is invalid, already used or expired. Call download_source again for a new link. If it keeps happening, reconnect MoonBase. source_download_unavailable: the download could not be completed. Call download_source with the same project and version and delivery: download for a new credential; do not replay the earlier one automatically.
