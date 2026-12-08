@@ -2,6 +2,8 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r152 (2026-12-08): the deploy recipes accept either environment variable name and stop before uploading when the two project IDs differ.
+
 r151 (2026-12-08): `conflicting_project_manifests` (both `moonvers.json` and `moonbase.json` at the project's root, and they don't match) in `references/error-codes.md`.
 
 r150 (2026-12-08): shell source downloads share capacity across accounts. If a slot is busy, wait five seconds and call `download_source` again for a new credential.

@@ -123,11 +123,19 @@ Run this from the project folder after confirming the account is ready.
 # into ./scripts and use S=scripts.
 S=.claude/skills/moonbase/scripts
 mission="$(bash "$S/package-mission.sh")" || exit 1
-log="$(mktemp)"; trap 'rm -f "$log" "$mission"' EXIT; rc=0
+log="$(mktemp)"; trap 'rm -f "$log" "$mission"' EXIT
 set +x
-meta="$(printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sSN https://app.moonbase.cloud/api/projects/upload/stream \
+if [ -n "${MOONVERS_PROJECT_ID:-}" ] && [ -n "${MOONBASE_MISSION_ID:-}" ] && [ "$MOONVERS_PROJECT_ID" != "$MOONBASE_MISSION_ID" ]; then
+  printf '%s\n' 'MOONVERS_PROJECT_ID and MOONBASE_MISSION_ID differ. Set them to the same project ID or unset one before deploying.' >&2
+  exit 1
+fi
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
+rc=0
+meta="$(printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sSN https://app.moonbase.cloud/api/projects/upload/stream \
   --header @- -H "User-Agent: my-agent/1.0" \
-  -F "file=@$mission" -o "$log" -w '%{http_code} %{content_type}')" || rc=$?
+  -F "redeployProjectId=${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" -F "file=@$mission" -o "$log" -w '%{http_code} %{content_type}')" || rc=$?
 bash "$S/parse-deploy-result.sh" "$log" "${meta%% *}" "${meta#* }" "$rc" || exit $?  # non-zero = not ready; 3 = poll; 4 = fix page files
 # State: GET /api/v1/sites/<address>/status; <address> = 1st label of the project URL.
 ```
@@ -344,7 +352,7 @@ moonbase is down. moonbase's current status is at
 
 ## Skill version
 
-**moonbase skill — revision r151, 2026-12-08.** This version and date are the
+**moonbase skill — revision r152, 2026-12-08.** This version and date are the
 source of truth for which build you're running; don't infer it from a download
 filename. r142 (2026-12-06): a version without saved source can't be rolled back to, downloaded or rebuilt; "launch an app". r141 (2026-12-06): the Deploying status row says what a first deploy shows. r140 (2026-12-06): headroom in the always-loaded files; pause/resume timeout and null error_code guidance; the unclassified failure no longer claims moonbase's side. r139 (2026-12-05): pause_project says when the pause isn't confirmed yet and the retry keeps trying; check project_info before pausing again. r138 (2026-12-05): Retry-After is described as sent when moonbase knows the wait. r137 (2026-12-04): deploy_queue_full is in both retryable lists. r136 (2026-12-04): a saved PORT, NODE_ENV or NEXT_TELEMETRY_DISABLED can be deleted on every path. r135 (2026-12-04): the packaging reference says "these steps". r134 (2026-12-04): verify_domain's cooldown also carries retry_after_sec. r133 (2026-12-04): rate_limited has one body for every source, and the connector error carries retry_after_sec. r132 (2026-12-04): a large upload that didn't start has its own row. r131 (2026-12-04): the packaging steps moved to references/packaging.md. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
 
@@ -511,14 +519,13 @@ including approval if the API returns `consent_required` (see Step 4).
 **Once the person confirms their account, check for a key that already exists** — this is
 an automated flow and the user may have set one up already:
 
-- the `MOONBASE_API_KEY` environment variable,
+- the environment variable for the API key (traditionally `MOONBASE_API_KEY`; use the lookup in the deploy recipe),
 - your tool's own secret store or configured-secrets reference,
 - the project's deployment config (never a key hardcoded in source — if you
   find one there, treat it as leaked: tell the user to delete it on the API
   Keys page and create a new one).
 
-If a key is set, use it (always as `$MOONBASE_API_KEY`, never by reading its
-value). You can also review whether the project is moonbase-ready — layout,
+If a key is set, pass it as shown in the shell examples. You can also review whether the project is moonbase-ready — layout,
 `PORT`, start script, secrets — **without** a key; only the deploy call itself
 needs one.
 
@@ -541,7 +548,7 @@ needs one.
    `export MOONBASE_API_KEY="…"` with the key inline.
 
 **Never ask the user to paste the key into the chat.** Never commit it to the
-repository and never print it. Always use `$MOONBASE_API_KEY`. (The one narrow
+repository and never print it. (The one narrow
 exception to "not in a file" is a deliberate `0600` secrets file **outside** the
 repo — e.g. a curl `--config`/`-H @file` header file, see the section "The deploy API, CI and GitHub Actions"; a
 secret manager or a stdin pipe is better.) If a key was pasted into the chat by
@@ -573,7 +580,10 @@ Package the project with the one packaging tool, `scripts/package-mission.sh`: t
 ```bash
 # <address> = first label of the live URL (keep it as MISSION_ADDRESS)
 set +x
-printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sS "https://app.moonbase.cloud/api/v1/sites/<address>/status" \
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
+printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sS "https://app.moonbase.cloud/api/v1/sites/<address>/status" \
   --header @- \
   -H "User-Agent: my-agent/1.0" | jq -re .id || { echo "No project at that address (check the name/key)." >&2; exit 1; }
 ```
@@ -586,9 +596,9 @@ last deploy (`project_id`).
 `project_id: <id>` when a deploy succeeds. Save it, and set
 `MOONBASE_MISSION_ID` to it for every later deploy of the same project (in
 the shell, in the project's own deploy notes, or as the CI secret in
-the section "The deploy API, CI and GitHub Actions"). If `MOONBASE_MISSION_ID` is empty, the deploy creates a new
+the section "The deploy API, CI and GitHub Actions"). If the recipe finds no project ID, the deploy creates a new
 project with a new address; it does not update the one the person already has.
-Before every deploy, check that `MOONBASE_MISSION_ID` is set unless you mean to
+Before every deploy, check that the recipe has a project ID unless you mean to
 create a new project.
 
 ### Step 4. Deploy and read the result
@@ -830,12 +840,19 @@ API="https://app.moonbase.cloud"
 # For a REDEPLOY, record the current version FIRST, so an UNKNOWN outcome can be
 # reconciled by "did currentVersion go up?" (Step 5). Empty for a new project.
 set +x
+if [ -n "${MOONVERS_PROJECT_ID:-}" ] && [ -n "${MOONBASE_MISSION_ID:-}" ] && [ "$MOONVERS_PROJECT_ID" != "$MOONBASE_MISSION_ID" ]; then
+  printf '%s\n' 'MOONVERS_PROJECT_ID and MOONBASE_MISSION_ID differ. Set them to the same project ID or unset one before deploying.' >&2
+  exit 1
+fi
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
 prev_version=""
-if [ -z "${MOONBASE_MISSION_ID:-}" ]; then
+if [ -z "${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" ]; then
   echo "WARNING: MOONBASE_MISSION_ID is not set, so this deploy will create a NEW project with a new address. To update the existing project, stop now, set MOONBASE_MISSION_ID to its project ID (Step 3), and run this again." >&2
 fi
-if [ -n "${MOONBASE_MISSION_ID:-}" ]; then
-  prev_version="$(printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sS "$API/api/v1/sites/$MISSION_ADDRESS/status" \
+if [ -n "${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" ]; then
+  prev_version="$(printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sS "$API/api/v1/sites/$MISSION_ADDRESS/status" \
     --header @- -H "User-Agent: my-agent/1.0" \
     | jq -r '.currentVersion // empty')"
 fi
@@ -848,11 +865,11 @@ log="$(mktemp)"; chmod 600 "$log"; trap 'rm -f "$log" "$mission"' EXIT  # also r
 # fails AFTER a complete-looking `done` (e.g. timeout, exit 28) must be treated
 # as UNKNOWN, never a success.
 curl_rc=0
-meta="$(printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sSN "$API/api/projects/upload/stream" \
+meta="$(printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sSN "$API/api/projects/upload/stream" \
   --header @- \
   -H "User-Agent: my-agent/1.0" \
   -F "file=@$mission" \
-  -F "redeployProjectId=$MOONBASE_MISSION_ID" \
+  -F "redeployProjectId=${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" \
   -o "$log" -w '%{http_code} %{content_type}')" || curl_rc=$?
 
 bash "$S/parse-deploy-result.sh" "$log" "${meta%% *}" "${meta#* }" "$curl_rc"
@@ -1031,7 +1048,10 @@ real route with config and persistence in place). Also surface
 
 ```bash
 set +x
-printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sS "https://app.moonbase.cloud/api/v1/sites/<address>/status" \
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
+printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sS "https://app.moonbase.cloud/api/v1/sites/<address>/status" \
   --header @- \
   -H "User-Agent: my-agent/1.0"
 ```
@@ -1379,20 +1399,29 @@ jobs:
         # passes ONLY on a complete, final `done` with a usable live URL, so a
         # truncated or unknown stream fails the job instead of going green.
         env:
+          MOONVERS_API_KEY: ${{ secrets.MOONVERS_API_KEY }}
           MOONBASE_API_KEY: ${{ secrets.MOONBASE_API_KEY }}
+          MOONVERS_PROJECT_ID: ${{ secrets.MOONVERS_PROJECT_ID }}
           MOONBASE_MISSION_ID: ${{ secrets.MOONBASE_MISSION_ID }}
         run: |
           set -euo pipefail
           set +x
+          if [ -n "${MOONVERS_PROJECT_ID:-}" ] && [ -n "${MOONBASE_MISSION_ID:-}" ] && [ "$MOONVERS_PROJECT_ID" != "$MOONBASE_MISSION_ID" ]; then
+            printf '%s\n' 'MOONVERS_PROJECT_ID and MOONBASE_MISSION_ID differ. Set them to the same project ID or unset one before deploying.' >&2
+            exit 1
+          fi
+          if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+            printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+          fi
           log="$(mktemp)"; chmod 600 "$log"; trap 'rm -f "$log"' EXIT
           # Capture curl's own exit (don't rely on set -e): a transfer that fails
           # after a complete-looking `done` must be UNKNOWN, not a success.
           curl_rc=0
-          meta="$(printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sSN -X POST https://app.moonbase.cloud/api/projects/upload/stream \
+          meta="$(printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sSN -X POST https://app.moonbase.cloud/api/projects/upload/stream \
             --header @- \
             -H "User-Agent: github-actions-moonbase/1.0" \
             -F "file=@$MISSION_ZIP" \
-            -F "redeployProjectId=$MOONBASE_MISSION_ID" \
+            -F "redeployProjectId=${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" \
             -o "$log" -w '%{http_code} %{content_type}')" || curl_rc=$?
           # The SAME shipped parser the deploy recipe uses — one script, no drift.
           # Exit 3 = deployed but the app is NOT READY (app_ready:false): the job
@@ -1423,7 +1452,10 @@ and scope as a deploy, scoped to the projects that key owns.
 
 ```bash
 set +x
-printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl https://app.moonbase.cloud/api/v1/sites/<slug>/env \
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
+printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl https://app.moonbase.cloud/api/v1/sites/<slug>/env \
   --header @- \
   -H "User-Agent: my-agent/1.0"
 ```
@@ -1447,9 +1479,12 @@ raw response:
 # in argv / `ps`). `--data-binary @-` sends the body on stdin, so no value ever
 # appears in argv or shell history.
 set +x
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
 jq -n '{env: {DATABASE_URL: env.DATABASE_URL, STRIPE_SECRET: env.STRIPE_SECRET}}' \
   | curl -sS -X PUT https://app.moonbase.cloud/api/v1/sites/<slug>/env \
-      --header @<(printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY") \
+      --header @<(printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}") \
       -H "User-Agent: my-agent/1.0" \
       -H "Content-Type: application/json" \
       --data-binary @- \
@@ -4629,6 +4664,8 @@ download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to t
 ## Skill revision history
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in the section "Safety and support" (Skill version history).
+
+r152 (2026-12-08): the deploy recipes accept either environment variable name and stop before uploading when the two project IDs differ.
 
 r151 (2026-12-08): `conflicting_project_manifests` (both `moonvers.json` and `moonbase.json` at the project's root, and they don't match) in the section "Error codes" above.
 

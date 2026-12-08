@@ -314,20 +314,29 @@ jobs:
         # passes ONLY on a complete, final `done` with a usable live URL, so a
         # truncated or unknown stream fails the job instead of going green.
         env:
+          MOONVERS_API_KEY: ${{ secrets.MOONVERS_API_KEY }}
           MOONBASE_API_KEY: ${{ secrets.MOONBASE_API_KEY }}
+          MOONVERS_PROJECT_ID: ${{ secrets.MOONVERS_PROJECT_ID }}
           MOONBASE_MISSION_ID: ${{ secrets.MOONBASE_MISSION_ID }}
         run: |
           set -euo pipefail
           set +x
+          if [ -n "${MOONVERS_PROJECT_ID:-}" ] && [ -n "${MOONBASE_MISSION_ID:-}" ] && [ "$MOONVERS_PROJECT_ID" != "$MOONBASE_MISSION_ID" ]; then
+            printf '%s\n' 'MOONVERS_PROJECT_ID and MOONBASE_MISSION_ID differ. Set them to the same project ID or unset one before deploying.' >&2
+            exit 1
+          fi
+          if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+            printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+          fi
           log="$(mktemp)"; chmod 600 "$log"; trap 'rm -f "$log"' EXIT
           # Capture curl's own exit (don't rely on set -e): a transfer that fails
           # after a complete-looking `done` must be UNKNOWN, not a success.
           curl_rc=0
-          meta="$(printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sSN -X POST https://app.moonbase.cloud/api/projects/upload/stream \
+          meta="$(printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sSN -X POST https://app.moonbase.cloud/api/projects/upload/stream \
             --header @- \
             -H "User-Agent: github-actions-moonbase/1.0" \
             -F "file=@$MISSION_ZIP" \
-            -F "redeployProjectId=$MOONBASE_MISSION_ID" \
+            -F "redeployProjectId=${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" \
             -o "$log" -w '%{http_code} %{content_type}')" || curl_rc=$?
           # The SAME shipped parser the deploy recipe uses — one script, no drift.
           # Exit 3 = deployed but the app is NOT READY (app_ready:false): the job
@@ -358,7 +367,10 @@ and scope as a deploy, scoped to the projects that key owns.
 
 ```bash
 set +x
-printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl https://app.moonbase.cloud/api/v1/sites/<slug>/env \
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
+printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl https://app.moonbase.cloud/api/v1/sites/<slug>/env \
   --header @- \
   -H "User-Agent: my-agent/1.0"
 ```
@@ -382,9 +394,12 @@ raw response:
 # in argv / `ps`). `--data-binary @-` sends the body on stdin, so no value ever
 # appears in argv or shell history.
 set +x
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
 jq -n '{env: {DATABASE_URL: env.DATABASE_URL, STRIPE_SECRET: env.STRIPE_SECRET}}' \
   | curl -sS -X PUT https://app.moonbase.cloud/api/v1/sites/<slug>/env \
-      --header @<(printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY") \
+      --header @<(printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}") \
       -H "User-Agent: my-agent/1.0" \
       -H "Content-Type: application/json" \
       --data-binary @- \

@@ -159,14 +159,13 @@ including approval if the API returns `consent_required` (see Step 4).
 **Once the person confirms their account, check for a key that already exists** — this is
 an automated flow and the user may have set one up already:
 
-- the `MOONBASE_API_KEY` environment variable,
+- the environment variable for the API key (traditionally `MOONBASE_API_KEY`; use the lookup in the deploy recipe),
 - your tool's own secret store or configured-secrets reference,
 - the project's deployment config (never a key hardcoded in source — if you
   find one there, treat it as leaked: tell the user to delete it on the API
   Keys page and create a new one).
 
-If a key is set, use it (always as `$MOONBASE_API_KEY`, never by reading its
-value). You can also review whether the project is moonbase-ready — layout,
+If a key is set, pass it as shown in the shell examples. You can also review whether the project is moonbase-ready — layout,
 `PORT`, start script, secrets — **without** a key; only the deploy call itself
 needs one.
 
@@ -189,7 +188,7 @@ needs one.
    `export MOONBASE_API_KEY="…"` with the key inline.
 
 **Never ask the user to paste the key into the chat.** Never commit it to the
-repository and never print it. Always use `$MOONBASE_API_KEY`. (The one narrow
+repository and never print it. (The one narrow
 exception to "not in a file" is a deliberate `0600` secrets file **outside** the
 repo — e.g. a curl `--config`/`-H @file` header file, see `api-and-ci.md`; a
 secret manager or a stdin pipe is better.) If a key was pasted into the chat by
@@ -221,7 +220,10 @@ Package the project with the one packaging tool, `scripts/package-mission.sh`: t
 ```bash
 # <address> = first label of the live URL (keep it as MISSION_ADDRESS)
 set +x
-printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sS "https://app.moonbase.cloud/api/v1/sites/<address>/status" \
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
+printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sS "https://app.moonbase.cloud/api/v1/sites/<address>/status" \
   --header @- \
   -H "User-Agent: my-agent/1.0" | jq -re .id || { echo "No project at that address (check the name/key)." >&2; exit 1; }
 ```
@@ -234,9 +236,9 @@ last deploy (`project_id`).
 `project_id: <id>` when a deploy succeeds. Save it, and set
 `MOONBASE_MISSION_ID` to it for every later deploy of the same project (in
 the shell, in the project's own deploy notes, or as the CI secret in
-`api-and-ci.md`). If `MOONBASE_MISSION_ID` is empty, the deploy creates a new
+`api-and-ci.md`). If the recipe finds no project ID, the deploy creates a new
 project with a new address; it does not update the one the person already has.
-Before every deploy, check that `MOONBASE_MISSION_ID` is set unless you mean to
+Before every deploy, check that the recipe has a project ID unless you mean to
 create a new project.
 
 ## Step 4. Deploy and read the result
@@ -478,12 +480,19 @@ API="https://app.moonbase.cloud"
 # For a REDEPLOY, record the current version FIRST, so an UNKNOWN outcome can be
 # reconciled by "did currentVersion go up?" (Step 5). Empty for a new project.
 set +x
+if [ -n "${MOONVERS_PROJECT_ID:-}" ] && [ -n "${MOONBASE_MISSION_ID:-}" ] && [ "$MOONVERS_PROJECT_ID" != "$MOONBASE_MISSION_ID" ]; then
+  printf '%s\n' 'MOONVERS_PROJECT_ID and MOONBASE_MISSION_ID differ. Set them to the same project ID or unset one before deploying.' >&2
+  exit 1
+fi
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
 prev_version=""
-if [ -z "${MOONBASE_MISSION_ID:-}" ]; then
+if [ -z "${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" ]; then
   echo "WARNING: MOONBASE_MISSION_ID is not set, so this deploy will create a NEW project with a new address. To update the existing project, stop now, set MOONBASE_MISSION_ID to its project ID (Step 3), and run this again." >&2
 fi
-if [ -n "${MOONBASE_MISSION_ID:-}" ]; then
-  prev_version="$(printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sS "$API/api/v1/sites/$MISSION_ADDRESS/status" \
+if [ -n "${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" ]; then
+  prev_version="$(printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sS "$API/api/v1/sites/$MISSION_ADDRESS/status" \
     --header @- -H "User-Agent: my-agent/1.0" \
     | jq -r '.currentVersion // empty')"
 fi
@@ -496,11 +505,11 @@ log="$(mktemp)"; chmod 600 "$log"; trap 'rm -f "$log" "$mission"' EXIT  # also r
 # fails AFTER a complete-looking `done` (e.g. timeout, exit 28) must be treated
 # as UNKNOWN, never a success.
 curl_rc=0
-meta="$(printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sSN "$API/api/projects/upload/stream" \
+meta="$(printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sSN "$API/api/projects/upload/stream" \
   --header @- \
   -H "User-Agent: my-agent/1.0" \
   -F "file=@$mission" \
-  -F "redeployProjectId=$MOONBASE_MISSION_ID" \
+  -F "redeployProjectId=${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" \
   -o "$log" -w '%{http_code} %{content_type}')" || curl_rc=$?
 
 bash "$S/parse-deploy-result.sh" "$log" "${meta%% *}" "${meta#* }" "$curl_rc"
@@ -679,7 +688,10 @@ real route with config and persistence in place). Also surface
 
 ```bash
 set +x
-printf 'Authorization: Bearer %s\n' "$MOONBASE_API_KEY" | curl -sS "https://app.moonbase.cloud/api/v1/sites/<address>/status" \
+if [ -n "${MOONVERS_API_KEY:-}" ] && [ -n "${MOONBASE_API_KEY:-}" ] && [ "$MOONVERS_API_KEY" != "$MOONBASE_API_KEY" ]; then
+  printf '%s\n' 'Both MOONVERS_API_KEY and MOONBASE_API_KEY are set and differ. Using MOONVERS_API_KEY.' >&2
+fi
+printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sS "https://app.moonbase.cloud/api/v1/sites/<address>/status" \
   --header @- \
   -H "User-Agent: my-agent/1.0"
 ```
