@@ -336,7 +336,7 @@ jobs:
             --header @- \
             -H "User-Agent: github-actions-moonbase/1.0" \
             -F "file=@$MISSION_ZIP" \
-            -F "redeployProjectId=${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" \
+            --form-string "redeployProjectId=${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" \
             -o "$log" -w '%{http_code} %{content_type}')" || curl_rc=$?
           # The SAME shipped parser the deploy recipe uses — one script, no drift.
           # Exit 3 = deployed but the app is NOT READY (app_ready:false): the job

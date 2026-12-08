@@ -509,7 +509,7 @@ meta="$(printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_
   --header @- \
   -H "User-Agent: my-agent/1.0" \
   -F "file=@$mission" \
-  -F "redeployProjectId=${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" \
+  --form-string "redeployProjectId=${MOONVERS_PROJECT_ID:-${MOONBASE_MISSION_ID:-}}" \
   -o "$log" -w '%{http_code} %{content_type}')" || curl_rc=$?
 
 bash "$S/parse-deploy-result.sh" "$log" "${meta%% *}" "${meta#* }" "$curl_rc"
@@ -531,7 +531,7 @@ below: check the project status (Step 5) before uploading again — never re-POS
 blindly on an uncertain result.
 
 For a **new** project, remove the `redeployProjectId` line (add
-`-F "name=my-idea"` if the user chose an address). After it succeeds, keep the
+`--form-string "name=my-idea"` if the user chose an address). After it succeeds, keep the
 `project_id` it prints and set `MOONBASE_MISSION_ID` to it for every later
 deploy of this project (Step 3).
 

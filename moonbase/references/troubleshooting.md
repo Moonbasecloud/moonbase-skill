@@ -210,6 +210,16 @@ and types, and are derived from it, so they agree with it:
   or `not_ready`. A protected project keeps its deployed `status`.
 - `status_label` matches `availability.label` for `live`, `not_ready`,
   `paused`, `resuming` and `protected`.
+- `status` is `unconfirmed` (`status_label` "Not confirmed", with a
+  `status_next_step`) when the first deploy of a project with a managed
+  database started longer ago than a deploy can run and moonbase has no proof
+  yet of whether it went live. `project_state.deployment.outcome` is then
+  `unknown`, `project_health` gives the same step, and
+  `GET /api/v1/sites/:slug/status` also reports `unconfirmed`. It may still go
+  live: don't deploy again while it says `unconfirmed`; check `deploy_status` or
+  `project_health` again in a few minutes, and tell the person the first deploy
+  is not confirmed yet. If it is still `unconfirmed` a day after the deploy
+  started, tell them and give them moonbase's support contact.
 
 `after_deploy` is unchanged.
 

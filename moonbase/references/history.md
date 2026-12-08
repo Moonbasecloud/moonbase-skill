@@ -2,6 +2,10 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r154 (2026-12-08): curl deploy recipes send project IDs and names as literal form values.
+
+r153 (2026-12-08): a first deploy of a project with a managed database that moonbase can't yet prove went live or didn't reads `status: "unconfirmed"` ("Not confirmed") in `project_info`, `deploy_status` and the status API, with `status_next_step`, and `project_health` gives the same step: wait and check again, don't deploy again, tell the person; after a day, moonbase support. In `references/troubleshooting.md` and `references/mission-control.md`.
+
 r152 (2026-12-08): the deploy recipes accept either environment variable name and stop before uploading when the two project IDs differ.
 
 r151 (2026-12-08): `conflicting_project_manifests` (both `moonvers.json` and `moonbase.json` at the project's root, and they don't match) in `references/error-codes.md`.

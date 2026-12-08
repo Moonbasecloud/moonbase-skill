@@ -22,6 +22,7 @@ refreshing or sharing that link keeps you on the same project.
 | **Live** | Online and serving visitors | Nothing. Share the link. |
 | **Paused** | You paused it. Visitors see a "This app is paused" page | Resume it from Mission Control |
 | **Deploying** | A new project's first deploy is in progress or not yet confirmed. The link may not open yet. If it already opens, that version is live and the status has not caught up. | Wait, or open the link to check. |
+| **Not confirmed** | The first deploy of a project with a database started longer ago than a deploy can run, and moonbase has no proof yet of whether it went live. It may still go live. No failure email is sent while it is not confirmed. | Wait and check again later; don't deploy again while it says Not confirmed. If it still says Not confirmed a day after the deploy started, contact moonbase support. |
 
 A free project with a server part goes to sleep after about 30 minutes without visitors: it is sleeping (the status still shows Live; Mission Control shows SLEEPING), and the next visit wakes it.
 
