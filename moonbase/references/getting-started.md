@@ -24,8 +24,8 @@ always enters their own password and verification codes.
 ## Part 2. Verify your email
 
 1. Open the email from moonbase. (Not there? Check spam, wait a minute.)
-2. Click the link inside. You can open it on any device.
-   The page you left open moves on by itself once the link is clicked.
+2. Click the link inside. You can open it on any device; on another device or browser, click **Continue** on the page that opens.
+   The page you left open moves on by itself once that is done.
 3. Didn't get it? On the "Verify your email" page click **Resend verification
    email** (on the older design, **resend**). Typed the wrong address? Click
    **Change email** (on the older design, **Wrong email? Sign out**).
