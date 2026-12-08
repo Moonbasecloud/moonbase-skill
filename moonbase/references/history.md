@@ -2,6 +2,8 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r151 (2026-12-08): `conflicting_project_manifests` (both `moonvers.json` and `moonbase.json` at the project's root, and they don't match) in `references/error-codes.md`.
+
 r150 (2026-12-08): shell source downloads share capacity across accounts. If a slot is busy, wait five seconds and call `download_source` again for a new credential.
 
 r149 (2026-12-08): where moonbase has turned local database access on for the account, `open_database_connect_page` and `project_info`'s `local_access` lead the person to the project's Database page to copy a connection string for their own computer into `.env.local` (no result carries it), in `references/connector-tools.md`; `local_access_unavailable` in `references/error-codes.md`; the Node TLS sample verifies against system certificates where `PILOT_DB_CA_FILE` is not set, in `references/mission-control.md`.
