@@ -5,7 +5,10 @@
 **Account → Profile** shows your name, picture and sign-in email. You can
 change your name and picture. If the page lets you change your email, it asks
 for your password and a confirmation from the new address; if it says email
-change is coming soon, contact support to change it.
+change is coming soon, contact support to change it. Confirming a new email
+also removes Google sign-in from the account; after that, Google sign-in works
+only with a Google account at the new address, and not while two-factor
+authentication is on.
 
 ## Security
 

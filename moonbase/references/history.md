@@ -2,6 +2,8 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r147 (2026-12-08): confirming a new email also removes Google sign-in from the account, in `references/account.md`.
+
 r146 (2026-12-08): an email verification link opened on another device or browser shows a **Continue** button to click, in `references/getting-started.md`.
 
 r145 (2026-12-08): the three onboarding-gate rows in `references/error-codes.md` read more plainly; the link to send the person to is in `deep_link`, and an API refusal also carries it as `action_url`.
