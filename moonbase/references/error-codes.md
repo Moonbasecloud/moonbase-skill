@@ -119,6 +119,7 @@ it.
 | `not_found` (a connector tool error or `deploy_status` result code) | Not found | The project, version, domain, deploy attempt or person asked for doesn't exist or isn't this account's; a tool error's message says which. list_projects shows this account's projects, and list_versions a project's versions. |
 | `no_database` | No database to export | `export_database`: this project has no managed database to export. |
 | `no_import` | No database import started | `import_status` was called without an `import_id`, and this account has no database import for this project. `import_database` starts one. |
+| `local_access_unavailable` | Local database access not turned on | Connecting to this project's database from a computer is not turned on for this account. Nothing is wrong with the project. |
 
 ### Plan limits
 

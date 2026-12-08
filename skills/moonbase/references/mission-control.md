@@ -454,23 +454,28 @@ variables. Nobody types a connection string.
 This is the required connection recipe, and the app has to apply it: the
 variables alone configure no driver. The managed database refuses a
 connection that is not encrypted. With Node
-and the `pg` package, in the migration script and in the app:
+and the `pg` package, in the migration script and in the app. Where
+`PILOT_DB_CA_FILE` is not set (outside moonbase), it verifies against the
+system's trusted certificates instead; it never turns verification off:
 
 ```js
 const fs = require("node:fs");
 const tls = require("node:tls");
 const { Pool } = require("pg");
 
+const caFile = process.env.PILOT_DB_CA_FILE;
 const serverName = process.env.PILOT_DB_SERVER_NAME;
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   max: 3,
-  ssl: {
-    ca: fs.readFileSync(process.env.PILOT_DB_CA_FILE, "utf8"),
-    servername: serverName,
-    checkServerIdentity: (_host, cert) => tls.checkServerIdentity(serverName, cert),
-    rejectUnauthorized: true,
-  },
+  ssl: caFile
+    ? {
+        ca: fs.readFileSync(caFile, "utf8"),
+        servername: serverName,
+        checkServerIdentity: (_host, cert) => tls.checkServerIdentity(serverName, cert),
+        rejectUnauthorized: true,
+      }
+    : { rejectUnauthorized: true },
 });
 ```
 

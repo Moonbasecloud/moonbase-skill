@@ -63,7 +63,7 @@ check_project reports environment-variable names only. env_vars_referenced lists
 
 ## Deploy and manage projects (default)
 
-- `create_project`: a new project. With the name alone, the project, its address and its database exist in seconds (`database: false` for a static project); the app then goes live in one `deploy` with `changes` (two at most). After create_project, say at most: "Your address is reserved: <url>. Deploying now." Give the link as done only after after_deploy.state is ok or ok_with_warnings (not broken, unconfirmed or suspicious); with ok_with_warnings, name the warning in one plain line.
+- `create_project`: a new project. With the name alone, the project, its address and its database exist in seconds (`database: false` for a static project); the app then goes live in one `deploy` with `changes` (two at most). When the person starts building a new app that keeps data, ask once: "Want me to open your moonbase project now? You get its address and its own database right away, before we write any code." After create_project, say at most: "Your project is open: <url>. It shows a placeholder page until we deploy your app." Give the link as done only after after_deploy.state is ok or ok_with_warnings (not broken, unconfirmed or suspicious); with ok_with_warnings, name the warning in one plain line.
 - `deploy`: a new version of an existing project; `changes` and `deleted` send only what changed.
 - `redeploy`: rebuilds the active version with the saved variables; the result
   names the rebuild (`operation_id`, `completed_at`, `config_revision`).
@@ -131,3 +131,5 @@ download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to t
 
 
 Where moonbase has turned importing on, the connector also lists `import_database`, under its own permission (Replace a database), and `import_status`, under Read projects. `import_database` prepares the move and returns `start_page`, where the person starts the import in the moonbase app; no import starts from chat.
+
+Where moonbase has turned local database access on for the account, the connector also lists `open_database_connect_page`, under Read projects. It returns `connect_page`, where the signed-in person shows a connection string for their own computer and copies it into `.env.local`; no result carries the connection string.

@@ -8,7 +8,9 @@ If their AI tool supports the moonbase connector, follow
 **https://moonbase.cloud/docs/deploy-from-ai-chat** first. The person signs
 in to connect it.
 
-**A new app: create the project first, then send the app in one deploy.**
+**A new app: open the project first, then send the app in one deploy.**
+For a new app that keeps data, ask first, at the start of building, before any code: "Want me to open your
+moonbase project now? You get its address and its own database right away."
 Call `create_project` with the `name` alone, before writing the app. In
 seconds the project, its address and its managed PostgreSQL database exist,
 with a placeholder page live at the link; `database: false` makes a static
@@ -17,7 +19,10 @@ project is created, unless you set a visitor password. Before the create,
 `check_name` says whether a name is free; it creates and reserves nothing.
 The result carries `url`, `project_id`, `database`
 (its `state`, with a `message` when the account isn't offered one),
-`launch_budget` and `next_step`. After create_project, say at most: "Your address is reserved: <url>. Deploying now." Then
+`launch_budget` and `next_step`. After create_project, say at most: "Your project is open: <url>. It shows a
+placeholder page until we deploy your app." The placeholder page is public,
+and search engines are told not to list it. Offer a visitor password in one
+line if the person wants the link private. Then
 write the app and send all its files in one `deploy` (that `project_id`) with `changes`, which carries up to 8 MiB; it
 goes through the usual checks. Each deploy, the create included, uses one
 launch, and an account has a few launches per 5 minutes (`launch_budget`

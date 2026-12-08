@@ -2,6 +2,10 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r149 (2026-12-08): where moonbase has turned local database access on for the account, `open_database_connect_page` and `project_info`'s `local_access` lead the person to the project's Database page to copy a connection string for their own computer into `.env.local` (no result carries it), in `references/connector-tools.md`; `local_access_unavailable` in `references/error-codes.md`; the Node TLS sample verifies against system certificates where `PILOT_DB_CA_FILE` is not set, in `references/mission-control.md`.
+
+r148 (2026-12-08): for a new app that keeps data, the agent offers once, before any code, to open the moonbase project; create_project with the name alone opens the project, its address and its database. The placeholder page is public and asks search engines not to list it. The app uses the moonbase database once it runs on moonbase.
+
 r147 (2026-12-08): confirming a new email also removes Google sign-in from the account, in `references/account.md`.
 
 r146 (2026-12-08): an email verification link opened on another device or browser shows a **Continue** button to click, in `references/getting-started.md`.

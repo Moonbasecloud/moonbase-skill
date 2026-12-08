@@ -9,9 +9,14 @@ alwaysApply: false
 
 # moonbase: your guide
 
-A new app starts with `create_project` and the name alone (no files): the
-project, its address and its database exist at once, in seconds.
-After create_project, say at most: "Your address is reserved: <url>. Deploying now."
+A new app starts with a project, before any code. When the person starts
+building a new app that keeps data, ask once: "Want me to open your moonbase project now?
+You get its address and its own database right away, before we write any
+code." On yes, call `create_project` with the name alone (no files): the
+project, its address and its database exist in seconds, with a placeholder
+page at the link. Then say at most: "Your project is open: <url>. It shows a
+placeholder page until we deploy your app." If `database.message` is present,
+say it in one plain line instead of promising a database.
 Then write the app and send it in one `deploy`
 with `changes` (two at most, entry files in the second: a few launches per 5 min).
 Give the link as done only after after_deploy.state is ok or ok_with_warnings (not broken, unconfirmed or suspicious); with ok_with_warnings, name the warning in one plain line.
@@ -339,7 +344,7 @@ moonbase is down. moonbase's current status is at
 
 ## Skill version
 
-**moonbase skill — revision r147, 2026-12-08.** This version and date are the
+**moonbase skill — revision r149, 2026-12-08.** This version and date are the
 source of truth for which build you're running; don't infer it from a download
 filename. r142 (2026-12-06): a version without saved source can't be rolled back to, downloaded or rebuilt; "launch an app". r141 (2026-12-06): the Deploying status row says what a first deploy shows. r140 (2026-12-06): headroom in the always-loaded files; pause/resume timeout and null error_code guidance; the unclassified failure no longer claims moonbase's side. r139 (2026-12-05): pause_project says when the pause isn't confirmed yet and the retry keeps trying; check project_info before pausing again. r138 (2026-12-05): Retry-After is described as sent when moonbase knows the wait. r137 (2026-12-04): deploy_queue_full is in both retryable lists. r136 (2026-12-04): a saved PORT, NODE_ENV or NEXT_TELEMETRY_DISABLED can be deleted on every path. r135 (2026-12-04): the packaging reference says "these steps". r134 (2026-12-04): verify_domain's cooldown also carries retry_after_sec. r133 (2026-12-04): rate_limited has one body for every source, and the connector error carries retry_after_sec. r132 (2026-12-04): a large upload that didn't start has its own row. r131 (2026-12-04): the packaging steps moved to references/packaging.md. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
 
@@ -355,7 +360,9 @@ If their AI tool supports the moonbase connector, follow
 **https://moonbase.cloud/docs/deploy-from-ai-chat** first. The person signs
 in to connect it.
 
-**A new app: create the project first, then send the app in one deploy.**
+**A new app: open the project first, then send the app in one deploy.**
+For a new app that keeps data, ask first, at the start of building, before any code: "Want me to open your
+moonbase project now? You get its address and its own database right away."
 Call `create_project` with the `name` alone, before writing the app. In
 seconds the project, its address and its managed PostgreSQL database exist,
 with a placeholder page live at the link; `database: false` makes a static
@@ -364,7 +371,10 @@ project is created, unless you set a visitor password. Before the create,
 `check_name` says whether a name is free; it creates and reserves nothing.
 The result carries `url`, `project_id`, `database`
 (its `state`, with a `message` when the account isn't offered one),
-`launch_budget` and `next_step`. After create_project, say at most: "Your address is reserved: <url>. Deploying now." Then
+`launch_budget` and `next_step`. After create_project, say at most: "Your project is open: <url>. It shows a
+placeholder page until we deploy your app." The placeholder page is public,
+and search engines are told not to list it. Offer a visitor password in one
+line if the person wants the link private. Then
 write the app and send all its files in one `deploy` (that `project_id`) with `changes`, which carries up to 8 MiB; it
 goes through the usual checks. Each deploy, the create included, uses one
 launch, and an account has a few launches per 5 minutes (`launch_budget`
@@ -1928,6 +1938,12 @@ PostgreSQL database**, which moonbase creates and runs:
   `database` entry and names its real migrate command. `database: false`
   on that call makes a static project with no database. No other app gets a
   database automatically.
+
+  While the app is still being written on the person's computer, it does not
+  reach the moonbase database: that database is reached by the app once it runs
+  on moonbase. Locally, keep a local database or none. Say it plainly if they
+  ask: "Your moonbase database is ready. Your app uses it once it runs on
+  moonbase; on your computer it uses a local one for now."
 - **The app reads `DATABASE_URL` from the environment**, with a standard
   PostgreSQL driver. Verified TLS is required and is the app's to configure
   in its driver. The connection code, the migrate
@@ -2253,15 +2269,18 @@ back with the problem.
 
 ### 3. The database is moonbase's; for any other service, say so and let them choose
 
-**The database: moonbase provides it, and you create it.** When the app keeps
+**The database: moonbase provides it, and you create it, ideally at the start
+of building.** Opening the project with `create_project` (name alone) creates
+its managed PostgreSQL database at once; a project created later gets one the
+same way. When the app keeps
 data, declare the managed PostgreSQL database in the project's `moonbase.json`
 and deploy; moonbase creates it and sets `DATABASE_URL` (how, in
 the section "Building for moonbase: a project that deploys first time" above, *Data and storage*). The person signs
 up nowhere and types no connection string. Say it plainly:
 
-> Your app saves sign-ups to a database. Right now it's pointing at one on your
-> own computer, which the live version can't reach. moonbase gives your app its
-> own database, so I'll set that up as part of putting it online.
+> Your app saves sign-ups to a database. moonbase gives your project its own
+> database, and it's ready as soon as the project is open. Your app uses it
+> once it runs on moonbase.
 
 For anything else the app talks to, such as email or payments:
 
@@ -2816,7 +2835,7 @@ check_project reports environment-variable names only. env_vars_referenced lists
 
 ### Deploy and manage projects (default)
 
-- `create_project`: a new project. With the name alone, the project, its address and its database exist in seconds (`database: false` for a static project); the app then goes live in one `deploy` with `changes` (two at most). After create_project, say at most: "Your address is reserved: <url>. Deploying now." Give the link as done only after after_deploy.state is ok or ok_with_warnings (not broken, unconfirmed or suspicious); with ok_with_warnings, name the warning in one plain line.
+- `create_project`: a new project. With the name alone, the project, its address and its database exist in seconds (`database: false` for a static project); the app then goes live in one `deploy` with `changes` (two at most). When the person starts building a new app that keeps data, ask once: "Want me to open your moonbase project now? You get its address and its own database right away, before we write any code." After create_project, say at most: "Your project is open: <url>. It shows a placeholder page until we deploy your app." Give the link as done only after after_deploy.state is ok or ok_with_warnings (not broken, unconfirmed or suspicious); with ok_with_warnings, name the warning in one plain line.
 - `deploy`: a new version of an existing project; `changes` and `deleted` send only what changed.
 - `redeploy`: rebuilds the active version with the saved variables; the result
   names the rebuild (`operation_id`, `completed_at`, `config_revision`).
@@ -2884,6 +2903,8 @@ download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to t
 
 
 Where moonbase has turned importing on, the connector also lists `import_database`, under its own permission (Replace a database), and `import_status`, under Read projects. `import_database` prepares the move and returns `start_page`, where the person starts the import in the moonbase app; no import starts from chat.
+
+Where moonbase has turned local database access on for the account, the connector also lists `open_database_connect_page`, under Read projects. It returns `connect_page`, where the signed-in person shows a connection string for their own computer and copies it into `.env.local`; no result carries the connection string.
 
 ---
 
@@ -3570,23 +3591,28 @@ variables. Nobody types a connection string.
 This is the required connection recipe, and the app has to apply it: the
 variables alone configure no driver. The managed database refuses a
 connection that is not encrypted. With Node
-and the `pg` package, in the migration script and in the app:
+and the `pg` package, in the migration script and in the app. Where
+`PILOT_DB_CA_FILE` is not set (outside moonbase), it verifies against the
+system's trusted certificates instead; it never turns verification off:
 
 ```js
 const fs = require("node:fs");
 const tls = require("node:tls");
 const { Pool } = require("pg");
 
+const caFile = process.env.PILOT_DB_CA_FILE;
 const serverName = process.env.PILOT_DB_SERVER_NAME;
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   max: 3,
-  ssl: {
-    ca: fs.readFileSync(process.env.PILOT_DB_CA_FILE, "utf8"),
-    servername: serverName,
-    checkServerIdentity: (_host, cert) => tls.checkServerIdentity(serverName, cert),
-    rejectUnauthorized: true,
-  },
+  ssl: caFile
+    ? {
+        ca: fs.readFileSync(caFile, "utf8"),
+        servername: serverName,
+        checkServerIdentity: (_host, cert) => tls.checkServerIdentity(serverName, cert),
+        rejectUnauthorized: true,
+      }
+    : { rejectUnauthorized: true },
 });
 ```
 
@@ -4280,6 +4306,7 @@ it.
 | `not_found` (a connector tool error or `deploy_status` result code) | Not found | The project, version, domain, deploy attempt or person asked for doesn't exist or isn't this account's; a tool error's message says which. list_projects shows this account's projects, and list_versions a project's versions. |
 | `no_database` | No database to export | `export_database`: this project has no managed database to export. |
 | `no_import` | No database import started | `import_status` was called without an `import_id`, and this account has no database import for this project. `import_database` starts one. |
+| `local_access_unavailable` | Local database access not turned on | Connecting to this project's database from a computer is not turned on for this account. Nothing is wrong with the project. |
 
 #### Plan limits
 
@@ -4601,6 +4628,10 @@ download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to t
 ## Skill revision history
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in the section "Safety and support" (Skill version history).
+
+r149 (2026-12-08): where moonbase has turned local database access on for the account, `open_database_connect_page` and `project_info`'s `local_access` lead the person to the project's Database page to copy a connection string for their own computer into `.env.local` (no result carries it), in the section "Connector tools" above; `local_access_unavailable` in the section "Error codes" above; the Node TLS sample verifies against system certificates where `PILOT_DB_CA_FILE` is not set, in the section "Mission Control: status, sleep, pause, password, environment variables, analytics, database export" above.
+
+r148 (2026-12-08): for a new app that keeps data, the agent offers once, before any code, to open the moonbase project; create_project with the name alone opens the project, its address and its database. The placeholder page is public and asks search engines not to list it. The app uses the moonbase database once it runs on moonbase.
 
 r147 (2026-12-08): confirming a new email also removes Google sign-in from the account, in the section "Your account: notifications, activity, settings, security, export, delete" above.
 

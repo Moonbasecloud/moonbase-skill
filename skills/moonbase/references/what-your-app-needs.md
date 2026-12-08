@@ -73,15 +73,18 @@ back with the problem.
 
 ## 3. The database is moonbase's; for any other service, say so and let them choose
 
-**The database: moonbase provides it, and you create it.** When the app keeps
+**The database: moonbase provides it, and you create it, ideally at the start
+of building.** Opening the project with `create_project` (name alone) creates
+its managed PostgreSQL database at once; a project created later gets one the
+same way. When the app keeps
 data, declare the managed PostgreSQL database in the project's `moonbase.json`
 and deploy; moonbase creates it and sets `DATABASE_URL` (how, in
 `references/building-for-moonbase.md`, *Data and storage*). The person signs
 up nowhere and types no connection string. Say it plainly:
 
-> Your app saves sign-ups to a database. Right now it's pointing at one on your
-> own computer, which the live version can't reach. moonbase gives your app its
-> own database, so I'll set that up as part of putting it online.
+> Your app saves sign-ups to a database. moonbase gives your project its own
+> database, and it's ready as soon as the project is open. Your app uses it
+> once it runs on moonbase.
 
 For anything else the app talks to, such as email or payments:
 

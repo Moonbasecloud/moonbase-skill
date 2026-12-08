@@ -271,6 +271,12 @@ PostgreSQL database**, which moonbase creates and runs:
   `database` entry and names its real migrate command. `database: false`
   on that call makes a static project with no database. No other app gets a
   database automatically.
+
+  While the app is still being written on the person's computer, it does not
+  reach the moonbase database: that database is reached by the app once it runs
+  on moonbase. Locally, keep a local database or none. Say it plainly if they
+  ask: "Your moonbase database is ready. Your app uses it once it runs on
+  moonbase; on your computer it uses a local one for now."
 - **The app reads `DATABASE_URL` from the environment**, with a standard
   PostgreSQL driver. Verified TLS is required and is the app's to configure
   in its driver. The connection code, the migrate
