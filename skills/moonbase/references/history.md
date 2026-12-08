@@ -2,6 +2,8 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r145 (2026-12-08): the three onboarding-gate rows in `references/error-codes.md` read more plainly; the link to send the person to is in `deep_link`, and an API refusal also carries it as `action_url`.
+
 r144 (2026-12-08): a deploy with an API key or the connector can be refused with `email_not_verified`, `identity_required` or `terms_reconsent_required` until the account owner finishes that step; each row in `references/error-codes.md` names the exact moonbase screen to send the person to (an API refusal also carries it as `action_url`).
 
 r143 (2026-12-06): download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to the download limits (100 MiB, 300 MiB unpacked), or with delivery: download, it returns download_url, method, headers and curl for one attempt to download the filtered source.
