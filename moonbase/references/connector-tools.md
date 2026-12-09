@@ -80,6 +80,7 @@ check_project reports environment-variable names only. env_vars_referenced lists
   If pause_project says it couldn't confirm the pause yet, don't call it again right away; check project_info in a few minutes.
 - `resume_project`: brings a paused project back online.
   If a pause_project or resume_project call times out on your side, don't call it again right away; check project_info or deploy_status first.
+  If `resume_project` returns `resume_superseded_by_pause`, a pause arrived while it was resuming and the project stays paused. Ask the user before resuming it again.
 - `set_password`: saves or replaces the visitor password (owner only).
 - `remove_password`: deletes it and turns protection off (owner only).
 - `invite_member`: asks to invite a person by email with a role; a person

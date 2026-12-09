@@ -2,6 +2,8 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r157 (2026-12-09): `resume_superseded_by_pause`: a pause arrived while `resume_project` was resuming, so the project stays paused; ask the user before resuming it again, in `references/error-codes.md` and `references/connector-tools.md`.
+
 r156 (2026-12-09): `terms_reconsent_required` says the account hasn't accepted moonbase's current terms (it no longer says they changed), in `references/error-codes.md`.
 
 r155 (2026-12-09): an upload stopped because the account's sign-in changed after it started has its own code, `upload_stopped_account_changed`, in `references/error-codes.md` and `references/api-and-ci.md`.
