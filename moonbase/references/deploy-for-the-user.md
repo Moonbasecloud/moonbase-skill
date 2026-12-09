@@ -136,8 +136,8 @@ anything is built, when a listed file is missing from `files` (or, with
 `files_listed_not_sent` naming the files; a listed path that is also in
 `deleted` is refused with `patch_path_invalid`. A listed folder counts when
 a file inside it is in the version. Paths a deploy leaves out anyway
-(`node_modules`, `.git`, `.env`, caches, logs, `.sql` files and setup docs)
-don't count.
+(`node_modules`, `.git`, `.env`, caches and logs; in a static project also `.sql`
+files and setup docs) don't count.
 
 This guide is the API key path for a developer who asks to
 automate deploys from CI or their own scripts. An assistant without the
