@@ -367,7 +367,7 @@ moonbase is down. moonbase's current status is at
 
 ## Skill version
 
-**moonbase skill — revision r158, 2026-12-09.** This version and date are the
+**moonbase skill — revision r159, 2026-12-09.** This version and date are the
 source of truth for which build you're running; don't infer it from a download
 filename. r142 (2026-12-06): a version without saved source can't be rolled back to, downloaded or rebuilt; "launch an app". r141 (2026-12-06): the Deploying status row says what a first deploy shows. r140 (2026-12-06): headroom in the always-loaded files; pause/resume timeout and null error_code guidance; the unclassified failure no longer claims moonbase's side. r139 (2026-12-05): pause_project says when the pause isn't confirmed yet and the retry keeps trying; check project_info before pausing again. r138 (2026-12-05): Retry-After is described as sent when moonbase knows the wait. r137 (2026-12-04): deploy_queue_full is in both retryable lists. r136 (2026-12-04): a saved PORT, NODE_ENV or NEXT_TELEMETRY_DISABLED can be deleted on every path. r135 (2026-12-04): the packaging reference says "these steps". r134 (2026-12-04): verify_domain's cooldown also carries retry_after_sec. r133 (2026-12-04): rate_limited has one body for every source, and the connector error carries retry_after_sec. r132 (2026-12-04): a large upload that didn't start has its own row. r131 (2026-12-04): the packaging steps moved to references/packaging.md. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
 
@@ -894,8 +894,14 @@ case $? in
      exit 3 ;;                              # app_ready:false — deployed, still configuring/warming
   4) echo "Deployed, but the page's files don't load — change the project, then upload a new version." >&2
      exit 4 ;;                              # asset_problem — polling won't fix this one
-  *) # UNKNOWN: reconcile against status instead of re-uploading blindly.
-     echo "Outcome unknown (version before this upload: $prev_version). Check status; a newer version may be another deploy's." >&2
+  *) # UNKNOWN: look up this upload's own outcome instead of re-uploading blindly.
+     # The stream's first event, attempt, carries this upload's attempt ID.
+     attempt_id="$(awk '/^event: ?attempt\r?$/ { getline; sub(/^data: ?/, ""); print; exit }' "$log" | jq -r '.attempt_id // empty' 2>/dev/null)"
+     if [ -n "$attempt_id" ]; then
+       echo "Outcome unknown. Look up this upload's own outcome: GET $API/api/v1/uploads/$attempt_id (Step 5)." >&2
+     else
+       echo "Outcome unknown (version before this upload: $prev_version). Check status; a newer version may be another deploy's." >&2
+     fi
      exit 2 ;;
 esac
 ```
@@ -967,7 +973,9 @@ branch that matches, in this order:
   (the section "The deploy API, CI and GitHub Actions"), data that isn't valid JSON, **or** a stream that dropped
   or timed out with neither `done` nor `error`. An unknown outcome is neither a
   provider fault nor a user error until evidence says which — don't re-POST on a
-  guess. Check status (Step 5) first: if `deployInProgress` is still `true`,
+  guess. With this upload's `attempt_id` (the stream's first event,
+  `attempt`), look up its own outcome first (Step 5). Without it, check status
+  (Step 5) first: if `deployInProgress` is still `true`,
   wait. A project status check shows whichever version is live, which may be
   another deploy's. If you cannot confirm this upload, tell the person its
   outcome is unknown before uploading again.
@@ -1077,8 +1085,25 @@ Returns `id`, `slug`, `displayName`, `status`, `isPaused`, `isArchived`,
 but not ready, null when paused, archived or not deployed) and `resumePending`. To learn how a deploy ended without the stream: check every
 few seconds until `deployInProgress` is `false`. `currentVersion` then shows
 whichever version is live at `publicUrl`, which may be another deploy's. Only
-the stream's `done` event confirms this upload; the reason for a failed build
-is only in the stream's `error` event.
+the stream's `done` event, or this upload's own outcome below, confirms this
+upload; the reason for a failed build is in the stream's `error` event or that
+outcome, never in the status.
+
+This upload's own outcome, by the attempt ID its stream started with (the
+`attempt` event, or the `x-moonbase-attempt-id` header):
+
+```bash
+set +x
+printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sS "https://app.moonbase.cloud/api/v1/uploads/<attemptId>" \
+  --header @- \
+  -H "User-Agent: my-agent/1.0"
+```
+
+Check every few seconds until `status` is no longer `in_progress`. `succeeded`:
+this upload was published, as `version` at `url`. `failed`: it was not;
+`error_code`, `message`, `trace_id` and, when the build printed something,
+`build_log_tail` say why. `unknown`: moonbase can't confirm this upload's
+outcome, so tell the person its outcome is unknown before uploading again.
 
 A key reads only its own account's projects; any other address answers
 `not_found`. There is no endpoint that lists all projects.
@@ -1127,11 +1152,12 @@ a connector. Use that path only after the person confirms their account.
 |---|---|
 | `POST https://app.moonbase.cloud/api/projects/upload/stream` | Upload a ZIP (multipart), stream the deploy |
 | `GET https://app.moonbase.cloud/api/v1/sites/{address}/status` | Read a project's state |
+| `GET https://app.moonbase.cloud/api/v1/uploads/{attemptId}` | Read one upload's own outcome, by the attempt ID its stream started with |
 | `GET https://app.moonbase.cloud/api/v1/sites/{address}/env` | List the env-var key names set on a project |
 | `PUT https://app.moonbase.cloud/api/v1/sites/{address}/env` | Set one or more env vars (see "Setting environment variables") |
 | `DELETE https://app.moonbase.cloud/api/v1/sites/{address}/env` | Delete one saved env var: JSON body `{"key": "NAME"}`, returns `{"deleted": true}` (`false` if that name wasn't saved); takes effect on the next deploy |
 
-Auth on **all five** — upload, status, and the env GET, PUT and DELETE — is the same:
+Auth on **all six** — upload, status, upload outcome, and the env GET, PUT and DELETE — is the same:
 `Authorization: Bearer mb_live_…` (an API key from **API Keys**), same deploy
 scope, scoped to the projects that key owns. Always use `app.moonbase.cloud`.
 The old `app.moonbase.host` only redirects.
@@ -1173,6 +1199,10 @@ project's id: ship a new version), `name` (address of a new project),
    - `text/event-stream`: running. HTTP status is 200 even if the deploy
      later fails, so read to the end.
 2. Each event is an `event:` line, one `data:` line of JSON, a blank line.
+   - `attempt`: when moonbase has recorded an upload made with an API key,
+     the stream's first event, with this upload's `attempt_id` (the
+     `x-moonbase-attempt-id` response header carries the same ID). Keep it
+     until the stream ends.
    - `stage`: progress (`subdomain.reservation`, `payload.upload`,
      `ssl.provisioning`, `verification`; each `started` then `completed`).
    - `build_stage`, `build_log`: build progress for Node apps.
@@ -1321,7 +1351,13 @@ ceiling that would override a longer `Retry-After`; the bounds are the attempt
 count and the total deadline. Never loop unboundedly.
 
 **After an unknown outcome** — the stream dropped, timed out, or closed with
-neither `done` nor `error` — do **not** re-POST the upload. Call the status
+neither `done` nor `error` — do **not** re-POST the upload. With this upload's
+`attempt_id`, call `GET /api/v1/uploads/{attemptId}` every few seconds until
+`status` is no longer `in_progress`: `succeeded` (with `version` and `url`) and
+`failed` (with `error_code`, `message`, `trace_id` and, when the build printed
+something, `build_log_tail`) are this upload's own outcome; `unknown` means
+moonbase can't confirm it. Another account's ID, a malformed ID and an ID older
+than 7 days all answer `404 not_found`. Without the ID, call the status
 endpoint first: if `deployInProgress` is `true`, wait. `currentVersion` shows
 whichever version is live, which may be another deploy's, so it does not
 confirm this upload. If you cannot confirm this upload, tell the person its
@@ -1338,7 +1374,8 @@ ordinary Compatibility Engine set; only the rare leftover needs the person.
 Limits: a few deploys per 5 minutes and up to 100 per hour per account (plus
 a per-IP limit), one build at a time per project, and the plan's project,
 storage and per-deploy size limits. Allow at least 10 minutes for a stream.
-If the connection drops, check the status endpoint before uploading again.
+If the connection drops, look up this upload's `attempt_id` (or, without one,
+check the status endpoint) before uploading again.
 
 **Deployed is not always ready.** The final `done` event carries `app_ready`:
 `true` = the app's own readiness check (`/readyz` by default, or
@@ -4694,6 +4731,8 @@ download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to t
 ## Skill revision history
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in the section "Safety and support" (Skill version history).
+
+r159 (2026-12-09): An upload made with an API key starts its stream with an attempt event; after a dropped stream, GET /api/v1/uploads/{attemptId} returns that upload's own outcome.
 
 r158 (2026-12-09): Use the returned attempt_id to check the outcome of a connector deployment, including when queued deploys are off.
 

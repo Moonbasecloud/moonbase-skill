@@ -26,11 +26,12 @@ a connector. Use that path only after the person confirms their account.
 |---|---|
 | `POST https://app.moonbase.cloud/api/projects/upload/stream` | Upload a ZIP (multipart), stream the deploy |
 | `GET https://app.moonbase.cloud/api/v1/sites/{address}/status` | Read a project's state |
+| `GET https://app.moonbase.cloud/api/v1/uploads/{attemptId}` | Read one upload's own outcome, by the attempt ID its stream started with |
 | `GET https://app.moonbase.cloud/api/v1/sites/{address}/env` | List the env-var key names set on a project |
 | `PUT https://app.moonbase.cloud/api/v1/sites/{address}/env` | Set one or more env vars (see "Setting environment variables") |
 | `DELETE https://app.moonbase.cloud/api/v1/sites/{address}/env` | Delete one saved env var: JSON body `{"key": "NAME"}`, returns `{"deleted": true}` (`false` if that name wasn't saved); takes effect on the next deploy |
 
-Auth on **all five** — upload, status, and the env GET, PUT and DELETE — is the same:
+Auth on **all six** — upload, status, upload outcome, and the env GET, PUT and DELETE — is the same:
 `Authorization: Bearer mb_live_…` (an API key from **API Keys**), same deploy
 scope, scoped to the projects that key owns. Always use `app.moonbase.cloud`.
 The old `app.moonbase.host` only redirects.
@@ -72,6 +73,10 @@ project's id: ship a new version), `name` (address of a new project),
    - `text/event-stream`: running. HTTP status is 200 even if the deploy
      later fails, so read to the end.
 2. Each event is an `event:` line, one `data:` line of JSON, a blank line.
+   - `attempt`: when moonbase has recorded an upload made with an API key,
+     the stream's first event, with this upload's `attempt_id` (the
+     `x-moonbase-attempt-id` response header carries the same ID). Keep it
+     until the stream ends.
    - `stage`: progress (`subdomain.reservation`, `payload.upload`,
      `ssl.provisioning`, `verification`; each `started` then `completed`).
    - `build_stage`, `build_log`: build progress for Node apps.
@@ -220,7 +225,13 @@ ceiling that would override a longer `Retry-After`; the bounds are the attempt
 count and the total deadline. Never loop unboundedly.
 
 **After an unknown outcome** — the stream dropped, timed out, or closed with
-neither `done` nor `error` — do **not** re-POST the upload. Call the status
+neither `done` nor `error` — do **not** re-POST the upload. With this upload's
+`attempt_id`, call `GET /api/v1/uploads/{attemptId}` every few seconds until
+`status` is no longer `in_progress`: `succeeded` (with `version` and `url`) and
+`failed` (with `error_code`, `message`, `trace_id` and, when the build printed
+something, `build_log_tail`) are this upload's own outcome; `unknown` means
+moonbase can't confirm it. Another account's ID, a malformed ID and an ID older
+than 7 days all answer `404 not_found`. Without the ID, call the status
 endpoint first: if `deployInProgress` is `true`, wait. `currentVersion` shows
 whichever version is live, which may be another deploy's, so it does not
 confirm this upload. If you cannot confirm this upload, tell the person its
@@ -237,7 +248,8 @@ ordinary Compatibility Engine set; only the rare leftover needs the person.
 Limits: a few deploys per 5 minutes and up to 100 per hour per account (plus
 a per-IP limit), one build at a time per project, and the plan's project,
 storage and per-deploy size limits. Allow at least 10 minutes for a stream.
-If the connection drops, check the status endpoint before uploading again.
+If the connection drops, look up this upload's `attempt_id` (or, without one,
+check the status endpoint) before uploading again.
 
 **Deployed is not always ready.** The final `done` event carries `app_ready`:
 `true` = the app's own readiness check (`/readyz` by default, or

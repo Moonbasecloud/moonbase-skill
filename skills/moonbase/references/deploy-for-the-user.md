@@ -519,8 +519,14 @@ case $? in
      exit 3 ;;                              # app_ready:false — deployed, still configuring/warming
   4) echo "Deployed, but the page's files don't load — change the project, then upload a new version." >&2
      exit 4 ;;                              # asset_problem — polling won't fix this one
-  *) # UNKNOWN: reconcile against status instead of re-uploading blindly.
-     echo "Outcome unknown (version before this upload: $prev_version). Check status; a newer version may be another deploy's." >&2
+  *) # UNKNOWN: look up this upload's own outcome instead of re-uploading blindly.
+     # The stream's first event, attempt, carries this upload's attempt ID.
+     attempt_id="$(awk '/^event: ?attempt\r?$/ { getline; sub(/^data: ?/, ""); print; exit }' "$log" | jq -r '.attempt_id // empty' 2>/dev/null)"
+     if [ -n "$attempt_id" ]; then
+       echo "Outcome unknown. Look up this upload's own outcome: GET $API/api/v1/uploads/$attempt_id (Step 5)." >&2
+     else
+       echo "Outcome unknown (version before this upload: $prev_version). Check status; a newer version may be another deploy's." >&2
+     fi
      exit 2 ;;
 esac
 ```
@@ -592,7 +598,9 @@ branch that matches, in this order:
   (`api-and-ci.md`), data that isn't valid JSON, **or** a stream that dropped
   or timed out with neither `done` nor `error`. An unknown outcome is neither a
   provider fault nor a user error until evidence says which — don't re-POST on a
-  guess. Check status (Step 5) first: if `deployInProgress` is still `true`,
+  guess. With this upload's `attempt_id` (the stream's first event,
+  `attempt`), look up its own outcome first (Step 5). Without it, check status
+  (Step 5) first: if `deployInProgress` is still `true`,
   wait. A project status check shows whichever version is live, which may be
   another deploy's. If you cannot confirm this upload, tell the person its
   outcome is unknown before uploading again.
@@ -702,8 +710,25 @@ Returns `id`, `slug`, `displayName`, `status`, `isPaused`, `isArchived`,
 but not ready, null when paused, archived or not deployed) and `resumePending`. To learn how a deploy ended without the stream: check every
 few seconds until `deployInProgress` is `false`. `currentVersion` then shows
 whichever version is live at `publicUrl`, which may be another deploy's. Only
-the stream's `done` event confirms this upload; the reason for a failed build
-is only in the stream's `error` event.
+the stream's `done` event, or this upload's own outcome below, confirms this
+upload; the reason for a failed build is in the stream's `error` event or that
+outcome, never in the status.
+
+This upload's own outcome, by the attempt ID its stream started with (the
+`attempt` event, or the `x-moonbase-attempt-id` header):
+
+```bash
+set +x
+printf 'Authorization: Bearer %s\n' "${MOONVERS_API_KEY:-${MOONBASE_API_KEY:-}}" | curl -sS "https://app.moonbase.cloud/api/v1/uploads/<attemptId>" \
+  --header @- \
+  -H "User-Agent: my-agent/1.0"
+```
+
+Check every few seconds until `status` is no longer `in_progress`. `succeeded`:
+this upload was published, as `version` at `url`. `failed`: it was not;
+`error_code`, `message`, `trace_id` and, when the build printed something,
+`build_log_tail` say why. `unknown`: moonbase can't confirm this upload's
+outcome, so tell the person its outcome is unknown before uploading again.
 
 A key reads only its own account's projects; any other address answers
 `not_found`. There is no endpoint that lists all projects.
