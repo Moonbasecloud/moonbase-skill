@@ -359,8 +359,7 @@ its environment values.
 
 Use `project_info` or `deploy_status` with the owned project's `project_id` or
 `slug`. These existing read tools return `database`, `database_page` and
-`database_next_steps`. Polling `deploy_status` with an `attempt_id` (an input only where queued
-deploys are on) returns that deployment attempt rather than database status.
+`database_next_steps`. Polling `deploy_status` with the returned `attempt_id` shows that deployment’s progress and outcome. Use the project ID or slug to check the database.
 
 `database` is the same owner-only metadata view used by Mission Control:
 connection, storage measurements and freshness, backup evidence, and access

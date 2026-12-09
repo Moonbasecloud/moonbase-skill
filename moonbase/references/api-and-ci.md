@@ -221,9 +221,10 @@ count and the total deadline. Never loop unboundedly.
 
 **After an unknown outcome** — the stream dropped, timed out, or closed with
 neither `done` nor `error` — do **not** re-POST the upload. Call the status
-endpoint first: if `deployInProgress` is `true`, wait; if `currentVersion`
-advanced, the deploy already succeeded. Only upload again once status shows it
-didn't land.
+endpoint first: if `deployInProgress` is `true`, wait. `currentVersion` shows
+whichever version is live, which may be another deploy's, so it does not
+confirm this upload. If you cannot confirm this upload, tell the person its
+outcome is unknown before uploading again.
 
 **When the API asks for approval.** `consent_required` is the single
 case where the owner uses the browser: moonbase proposes build changes a key

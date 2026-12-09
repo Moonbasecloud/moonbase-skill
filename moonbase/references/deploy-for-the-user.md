@@ -44,7 +44,7 @@ answer lost) returns that project with `existing: true`; nothing new is
 created and no launch is used. A visitor password is not shown again: the
 result says the project is protected, and `set_password` with `replace: true`
 sets a new one. Where they aren't listed, create it without
-them; a `deploying` result is followed with `deploy_status` by `slug`. Static pages on a project created with its
+them; when a deploy returns `deploying`, check its returned `attempt_id` with `deploy_status`. Static pages on a project created with its
 database stay a Node project: create it with `database: false` instead.
 
 With the connector, a project with images, fonts or other
@@ -477,8 +477,7 @@ them to the shipped parser:
 
 ```bash
 API="https://app.moonbase.cloud"
-# For a REDEPLOY, record the current version FIRST, so an UNKNOWN outcome can be
-# reconciled by "did currentVersion go up?" (Step 5). Empty for a new project.
+# Record the current version for reference; a later status check shows whichever version is live.
 set +x
 if [ -n "${MOONVERS_PROJECT_ID:-}" ] && [ -n "${MOONBASE_MISSION_ID:-}" ] && [ "$MOONVERS_PROJECT_ID" != "$MOONBASE_MISSION_ID" ]; then
   printf '%s\n' 'MOONVERS_PROJECT_ID and MOONBASE_MISSION_ID differ. Set them to the same project ID or unset one before deploying.' >&2
@@ -521,7 +520,7 @@ case $? in
   4) echo "Deployed, but the page's files don't load — change the project, then upload a new version." >&2
      exit 4 ;;                              # asset_problem — polling won't fix this one
   *) # UNKNOWN: reconcile against status instead of re-uploading blindly.
-     echo "Reconciling: was baseline version $prev_version — check status now." >&2
+     echo "Outcome unknown (version before this upload: $prev_version). Check status; a newer version may be another deploy's." >&2
      exit 2 ;;
 esac
 ```
@@ -594,8 +593,9 @@ branch that matches, in this order:
   or timed out with neither `done` nor `error`. An unknown outcome is neither a
   provider fault nor a user error until evidence says which — don't re-POST on a
   guess. Check status (Step 5) first: if `deployInProgress` is still `true`,
-  wait; if `currentVersion` went up it actually succeeded; upload again only
-  once status shows it didn't land.
+  wait. A project status check shows whichever version is live, which may be
+  another deploy's. If you cannot confirm this upload, tell the person its
+  outcome is unknown before uploading again.
 
 **Retryability comes only from the named sets above — never from the
 `friendly.category`.** Branch on `friendly.code`: if it's in the retryable set,
@@ -700,9 +700,10 @@ Returns `id`, `slug`, `displayName`, `status`, `isPaused`, `isArchived`,
 `publicUrl`, `currentVersion`, `lastDeployedAt`, `deployInProgress`,
 `deployStartedAt`, `appReady` (true when live and serving, false when deployed
 but not ready, null when paused, archived or not deployed) and `resumePending`. To learn how a deploy ended without the stream: check every
-few seconds until `deployInProgress` is `false`; if `currentVersion` went up,
-the new version is live at `publicUrl`. The reason for a failed build is only
-in the stream's `error` event.
+few seconds until `deployInProgress` is `false`. `currentVersion` then shows
+whichever version is live at `publicUrl`, which may be another deploy's. Only
+the stream's `done` event confirms this upload; the reason for a failed build
+is only in the stream's `error` event.
 
 A key reads only its own account's projects; any other address answers
 `not_found`. There is no endpoint that lists all projects.

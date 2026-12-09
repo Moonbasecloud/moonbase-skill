@@ -14,7 +14,7 @@ measured.
 
 ## No permission
 
-- `get_build_guide`: this guide, by section. The note after each section states the content identity (the revision, its `published_at` date, `guide_sha256` of the whole published guide and `section_sha256` of the returned text) and whether queued deploys (`wait`, `idempotency_key`, `attempt_id`) are on for the connection.
+- `get_build_guide`: this guide, by section. The note after each section states the content identity (the revision, its `published_at` date, `guide_sha256` of the whole published guide and `section_sha256` of the returned text) and whether queued deploy inputs such as `wait` and `idempotency_key` are available on this connection.
 
 ## Read projects (default)
 
