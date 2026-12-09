@@ -2,6 +2,10 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r156 (2026-12-09): `terms_reconsent_required` says the account hasn't accepted moonbase's current terms (it no longer says they changed), in `references/error-codes.md`.
+
+r155 (2026-12-09): an upload stopped because the account's sign-in changed after it started has its own code, `upload_stopped_account_changed`, in `references/error-codes.md` and `references/api-and-ci.md`.
+
 r154 (2026-12-08): curl deploy recipes send project IDs and names as literal form values.
 
 r153 (2026-12-08): a first deploy of a project with a managed database that moonbase can't yet prove went live or didn't reads `status: "unconfirmed"` ("Not confirmed") in `project_info`, `deploy_status` and the status API, with `status_next_step`, and `project_health` gives the same step: wait and check again, don't deploy again, tell the person; after a day, moonbase support. In `references/troubleshooting.md` and `references/mission-control.md`.
