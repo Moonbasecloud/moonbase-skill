@@ -2,6 +2,8 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r161 (2026-12-09): platform_dns_unavailable recovery in references/connector-tools.md.
+
 r160 (2026-12-09): all_files counts a listed .sql file or setup doc in a server app (Node or Python); a static project still leaves them out.
 
 r159 (2026-12-09): An upload made with an API key starts its stream with an attempt event; after a dropped stream, GET /api/v1/uploads/{attemptId} returns that upload's own outcome.
