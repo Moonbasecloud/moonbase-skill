@@ -6,8 +6,7 @@ Account usage shows your current entitlements and any scheduled plan change.
 
 ## When the person asks about plans
 
-- A free plan and paid plans (today: moonbase free, plus, pro and max), with
-  monthly and yearly prices on the pricing page.
+- moonbase has a free plan and paid plans. See the pricing page for current prices and billing periods.
 - Plans differ in projects, storage and features; the size of one upload is currently the same on every plan. Visitors are counted, never capped. Custom domains and sharing need a paid plan.
 - Payments go through **Paddle**. Billing is self-serve.
 
