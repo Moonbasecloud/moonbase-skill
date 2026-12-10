@@ -352,7 +352,7 @@ moonbase is down. moonbase's current status is at
 
 ## Skill version
 
-**moonbase skill — revision r166, 2026-12-10.** This version and date are the
+**moonbase skill — revision r167, 2026-12-10.** This version and date are the
 source of truth for which build you're running; don't infer it from a download
 filename. r142 (2026-12-06): a version without saved source can't be rolled back to, downloaded or rebuilt; "launch an app". r141 (2026-12-06): the Deploying status row says what a first deploy shows. r140 (2026-12-06): headroom in the always-loaded files; pause/resume timeout and null error_code guidance; the unclassified failure no longer claims moonbase's side. r139 (2026-12-05): pause_project says when the pause isn't confirmed yet and the retry keeps trying; check project_info before pausing again. r138 (2026-12-05): Retry-After is described as sent when moonbase knows the wait. r137 (2026-12-04): deploy_queue_full is in both retryable lists. r136 (2026-12-04): a saved PORT, NODE_ENV or NEXT_TELEMETRY_DISABLED can be deleted on every path. r135 (2026-12-04): the packaging reference says "these steps". r134 (2026-12-04): verify_domain's cooldown also carries retry_after_sec. r133 (2026-12-04): rate_limited has one body for every source, and the connector error carries retry_after_sec. r132 (2026-12-04): a large upload that didn't start has its own row. r131 (2026-12-04): the packaging steps moved to references/packaging.md. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
 
@@ -2960,6 +2960,17 @@ check_project reports environment-variable names only. env_vars_referenced lists
 - `remove_member`: removes access, or cancels an invitation.
 - `export_database`: the database export page and its status.
 
+A finished or failed `deploy`, `create_project` or `commit_upload` carries
+`timing`: the milliseconds moonbase measured for each step, and `total_ms`.
+The steps: `upload_ms` (reading the files), `queue_wait_ms`, `checks_ms` (the
+upload checks), `domain_ms`, `database_ms`, `send_to_host_ms`, `extract_ms`,
+`inspect_ms`, `build_ms` (install and build together), `migrate_ms`,
+`start_ms`, `health_check_ms`, `register_ms`, `publish_ms` (a static project)
+and `verify_ms` (moonbase checking the live page). A step moonbase did not
+see is left out. `redeploy` gives `total_ms` only. `deploy_status` returns
+the live version's `timing`, and `last_failed_attempt.timing` for a failed
+deploy. It shows where the time went.
+
 ### See plan and usage (default)
 
 - `account_usage`: the plan, each limit and its use, the payment state.
@@ -3602,11 +3613,14 @@ export download credential. Missing measurements stay null. Backup `state`
 can be `available`, `pending`, `failed`, `disabled`, `no_schedule` or
 `unavailable`. Report `checkedAt`, `lastSucceededAt`, `latestAttemptFailed` and
 `nextScheduledAt` together: an older verified success does not hide a newer
-failed attempt. Unavailable evidence does not mean backups are disabled or
+failed attempt. `latestAttemptFailed` null means how the latest attempt ended
+is not known: do not report it as failed or as successful. `pending` means no
+verified backup exists yet. Unavailable evidence does not mean backups are disabled or
 successful. Stale or mismatched-generation backup evidence is unavailable.
 
-Backup evidence requires a configured, installed trusted feed for that
-project, and each database still requires actual generation-bound enrollment, whatever the account's plan.
+Backup evidence requires a configured, installed trusted feed, and each
+database still requires its own evidence, bound to the current database,
+whatever the account's plan.
 A connected database alone does not establish backup
 enrollment, a successful backup, restore readiness or general availability.
 No retention or recovery guarantee follows from this status response.
@@ -4399,7 +4413,8 @@ it.
 | `deploy_held_for_review` | Launch held for review | A page has a password field and names another company in its title or a heading, so a person at moonbase reviews it before anything goes live. Nothing was published; the live version, if any, is unchanged. Don't retry, and don't change the files to get past it: the same files stay held. The owner is emailed the outcome; once cleared, deploying the same files again publishes them. If it is the person's own company's sign-in page, contact moonbase support with the error ID. |
 | `scanner_unavailable` | Upload paused — scanner temporarily unavailable | Retry ✓ in a few minutes. |
 | `scan_incomplete` | Upload paused — scan didn't finish | Retry ✓ in a few minutes. |
-| `scan_too_large` | Upload paused — file too large to scan | Make it smaller, or contact support. |
+| `scan_too_large` | Upload blocked — too large to check for viruses | The upload is too large or complex for the virus check; the same files are refused again. Remove large files, or files packed inside other ZIPs, then upload again. If the project needs them, contact support. |
+| `scan_password_protected` | Upload blocked — password-protected file | The upload contains a password-protected or encrypted file, so it can't be checked for viruses; the same files are refused again. Remove the file, or save it without a password or encryption, then upload again. |
 
 #### Names and projects
 
@@ -4741,6 +4756,8 @@ download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to t
 ## Skill revision history
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in the section "Safety and support" (Skill version history).
+
+r167 (2026-12-10): `scan_password_protected`, and `scan_too_large` says what to remove, in references/error-codes.md; deploy `timing` in references/connector-tools.md; what a database's backup status says, in references/mission-control.md.
 
 r163 (2026-12-10): how to connect with another account (Not you? Switch account), in references/account.md.
 

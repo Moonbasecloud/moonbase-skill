@@ -100,6 +100,17 @@ check_project reports environment-variable names only. env_vars_referenced lists
 - `remove_member`: removes access, or cancels an invitation.
 - `export_database`: the database export page and its status.
 
+A finished or failed `deploy`, `create_project` or `commit_upload` carries
+`timing`: the milliseconds moonbase measured for each step, and `total_ms`.
+The steps: `upload_ms` (reading the files), `queue_wait_ms`, `checks_ms` (the
+upload checks), `domain_ms`, `database_ms`, `send_to_host_ms`, `extract_ms`,
+`inspect_ms`, `build_ms` (install and build together), `migrate_ms`,
+`start_ms`, `health_check_ms`, `register_ms`, `publish_ms` (a static project)
+and `verify_ms` (moonbase checking the live page). A step moonbase did not
+see is left out. `redeploy` gives `total_ms` only. `deploy_status` returns
+the live version's `timing`, and `last_failed_attempt.timing` for a failed
+deploy. It shows where the time went.
+
 ## See plan and usage (default)
 
 - `account_usage`: the plan, each limit and its use, the payment state.

@@ -102,7 +102,8 @@ it.
 | `deploy_held_for_review` | Launch held for review | A page has a password field and names another company in its title or a heading, so a person at moonbase reviews it before anything goes live. Nothing was published; the live version, if any, is unchanged. Don't retry, and don't change the files to get past it: the same files stay held. The owner is emailed the outcome; once cleared, deploying the same files again publishes them. If it is the person's own company's sign-in page, contact moonbase support with the error ID. |
 | `scanner_unavailable` | Upload paused — scanner temporarily unavailable | Retry ✓ in a few minutes. |
 | `scan_incomplete` | Upload paused — scan didn't finish | Retry ✓ in a few minutes. |
-| `scan_too_large` | Upload paused — file too large to scan | Make it smaller, or contact support. |
+| `scan_too_large` | Upload blocked — too large to check for viruses | The upload is too large or complex for the virus check; the same files are refused again. Remove large files, or files packed inside other ZIPs, then upload again. If the project needs them, contact support. |
+| `scan_password_protected` | Upload blocked — password-protected file | The upload contains a password-protected or encrypted file, so it can't be checked for viruses; the same files are refused again. Remove the file, or save it without a password or encryption, then upload again. |
 
 ### Names and projects
 

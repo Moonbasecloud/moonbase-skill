@@ -368,11 +368,14 @@ export download credential. Missing measurements stay null. Backup `state`
 can be `available`, `pending`, `failed`, `disabled`, `no_schedule` or
 `unavailable`. Report `checkedAt`, `lastSucceededAt`, `latestAttemptFailed` and
 `nextScheduledAt` together: an older verified success does not hide a newer
-failed attempt. Unavailable evidence does not mean backups are disabled or
+failed attempt. `latestAttemptFailed` null means how the latest attempt ended
+is not known: do not report it as failed or as successful. `pending` means no
+verified backup exists yet. Unavailable evidence does not mean backups are disabled or
 successful. Stale or mismatched-generation backup evidence is unavailable.
 
-Backup evidence requires a configured, installed trusted feed for that
-project, and each database still requires actual generation-bound enrollment, whatever the account's plan.
+Backup evidence requires a configured, installed trusted feed, and each
+database still requires its own evidence, bound to the current database,
+whatever the account's plan.
 A connected database alone does not establish backup
 enrollment, a successful backup, restore readiness or general availability.
 No retention or recovery guarantee follows from this status response.
