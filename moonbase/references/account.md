@@ -10,6 +10,10 @@ also removes Google sign-in from the account; after that, Google sign-in works
 only with a Google account at the new address, and not while two-factor
 authentication is on.
 
+To use another moonbase account with your AI app, disconnect the connector
+and connect again. The screen that asks you to connect shows which account
+is signed in; choose **Not you? Switch account** there.
+
 ## Security
 
 **Account → Security**:
