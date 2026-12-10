@@ -367,7 +367,7 @@ moonbase is down. moonbase's current status is at
 
 ## Skill version
 
-**moonbase skill — revision r163, 2026-12-10.** This version and date are the
+**moonbase skill — revision r166, 2026-12-10.** This version and date are the
 source of truth for which build you're running; don't infer it from a download
 filename. r142 (2026-12-06): a version without saved source can't be rolled back to, downloaded or rebuilt; "launch an app". r141 (2026-12-06): the Deploying status row says what a first deploy shows. r140 (2026-12-06): headroom in the always-loaded files; pause/resume timeout and null error_code guidance; the unclassified failure no longer claims moonbase's side. r139 (2026-12-05): pause_project says when the pause isn't confirmed yet and the retry keeps trying; check project_info before pausing again. r138 (2026-12-05): Retry-After is described as sent when moonbase knows the wait. r137 (2026-12-04): deploy_queue_full is in both retryable lists. r136 (2026-12-04): a saved PORT, NODE_ENV or NEXT_TELEMETRY_DISABLED can be deleted on every path. r135 (2026-12-04): the packaging reference says "these steps". r134 (2026-12-04): verify_domain's cooldown also carries retry_after_sec. r133 (2026-12-04): rate_limited has one body for every source, and the connector error carries retry_after_sec. r132 (2026-12-04): a large upload that didn't start has its own row. r131 (2026-12-04): the packaging steps moved to references/packaging.md. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
 
@@ -399,9 +399,10 @@ placeholder page until we deploy your app." The placeholder page is public,
 and search engines are told not to list it. Offer a visitor password in one
 line if the person wants the link private. Then
 write the app and send all its files in one `deploy` (that `project_id`) with `changes`, which carries up to 8 MiB; it
-goes through the usual checks. Each deploy, the create included, uses one
-launch, and an account has a few launches per 5 minutes (`launch_budget`
-shows how many are left and when the next one frees up). So send a larger
+goes through the usual checks. Each deploy uses one launch, and an account
+has a few launches per 5 minutes (`launch_budget` shows how many are left and
+when the next one frees up). The placeholder of a name-only create uses none,
+once per 5 minutes; another create inside that time uses one. So send a larger
 app in two deploys at most, never a few files at a time: put the entry files
 in the second (`package.json`, the start file, and `moonbase.json` with the
 app's own `migrate` command beside the same `database` entry; for a static
@@ -945,8 +946,7 @@ branch that matches, in this order:
   - *Before the stream* (JSON error): `rate_limited` (429),
     `deploy_queue_full` (429), `deploy_in_progress` (409), `internal` (500), `service_draining` (503),
     `scanner_unavailable` (503), `scan_incomplete` (503).
-  - *In the stream* (`error` event): `friendly.code` is one of `deploy_timeout`,
-    `moonserver_5xx`, `moonserver_unreachable`, `pypi_unreachable`, or
+  - *In the stream* (`error` event): `friendly.code` is `pypi_unreachable` or
     `deploy_in_progress` (which can arrive in-stream as well as pre-stream).
     These are the only build/runtime codes a retry may clear. **Do not retry on
     the `our_side` category** — it is attribution, not a retry signal:
@@ -968,7 +968,9 @@ branch that matches, in this order:
   unrecognized or malformed** outcome lands, never the "change the request"
   branch): `unknown_error`, a `friendly.category` of `unknown`,
   `stream_ended_without_complete` (the stream closed with no final event —
-  UNKNOWN even though its category is `our_side`), a bare `docker_build_failed`
+  UNKNOWN even though its category is `our_side`), `deploy_timeout`,
+  `moonserver_5xx` and `moonserver_unreachable` (the new version may already be
+  live), a bare `docker_build_failed`
   with no identified cause, a `friendly.code` not in the authoritative list
   (the section "The deploy API, CI and GitHub Actions"), data that isn't valid JSON, **or** a stream that dropped
   or timed out with neither `done` nor `error`. An unknown outcome is neither a
@@ -996,6 +998,17 @@ hit: **3 attempts in total** (the first one included), or the next required wait
 would push you past a **local deadline of a few minutes**. Then stop and report
 the `trace_id` — never loop. (There is no per-wait ceiling that would override a
 longer `Retry-After`; the bounds are the attempt count and the total deadline.)
+
+**The same error twice.** When a deploy fails with the same error as the last
+attempt, the error carries `repeat_failure`: `count` (failures in a row, this
+one included) and `same_as` (the last attempt's Error ID). For an error that
+needs a change, stop: read `deploy_logs`, fix the cause, or tell the person
+what you found. In a connector tool's error, `catalogue.retryable` says whether
+sending it again can help: `true`, `false`, or `after_change` (only after
+a change to the project or to the call; for a queued deploy, that can be a new
+`idempotency_key`).
+Sending the identical ZIP again and failing the same way usually does not give
+the launch back.
 
 **Diagnose safely (one rule, capture bounded and sanitized).** Show the user
 `friendly.*`, never the raw `message`. Read the raw `message` yourself to work
@@ -1189,8 +1202,8 @@ project's id: ship a new version), `name` (address of a new project),
 1. Check `Content-Type`.
    - `application/json`: refused before it started. Body:
      `{"error": "<code>", "message", "title", "nextStep", "trkId"}` (a deploy's `429
-     rate_limited` carries only `error`, `message`, `retry_after_sec` and, for
-     an upload link, `upload_link`) plus
+     rate_limited` carries only `error`, `message`, `retry_after_sec`, `trkId` and,
+     for an upload link, `upload_link`) plus
      extra fields for some codes (`retry_after_sec`, `consent_url`,
      `reason`/`limit`/`current`). Take any number you show the user (a
      plan-limit's `limit`/`current`, a `retry_after_sec`) from these
@@ -1263,11 +1276,12 @@ What you get while the stream is open:
     limits couldn't be confirmed; nothing deployed) and `migration_disk_low`
     (the declared migration didn't start for lack of disk; the database is
     unchanged). Their `friendly.nextSteps` say to try again in a few minutes.
-  - Retryable — `deploy_timeout` (the build hit the 5-minute limit; category
-    `user_build_error`, a cold first build can pass on retry), and genuinely
-    moonbase's side — `moonserver_5xx`, `moonserver_unreachable`,
-    `pypi_unreachable`. These four are retryable **by name** (they are the exact codes listed as retryable in the state machine
-    below). Retry is keyed off those codes, never off `friendly.category` —
+  - Retryable — `pypi_unreachable`, **by name** (the state machine below lists
+    every retryable code).
+  - May already be live — `deploy_timeout` (the deploy hit its time limit),
+    `moonserver_5xx` and `moonserver_unreachable`: UNKNOWN, not retryable. Look
+    up this upload's outcome before any re-POST (below).
+  - Retry is keyed off those codes, never off `friendly.category` —
     `our_side` is attribution, and other `our_side` codes are not in the retry
     set: some are deterministic (`dependency_version_not_found`,
     `moonserver_not_configured`, `managed_database_pilot_unavailable`), and some
@@ -1315,8 +1329,7 @@ Exactly one branch per attempt:
   `429 deploy_queue_full`, `409 deploy_in_progress`, `500 internal`, `503 service_draining`,
   `503 upload_check_busy`, `503 deployment_maintenance`, `scanner_unavailable`,
   `scan_incomplete`. In the stream: `friendly.code` is
-  one of `deploy_timeout`, `moonserver_5xx`, `moonserver_unreachable`,
-  `pypi_unreachable`, or `deploy_in_progress` (it can arrive in-stream too) —
+  `pypi_unreachable` or `deploy_in_progress` (it can arrive in-stream too) —
   the only build/runtime codes a retry may clear. The `our_side` category is
   **not** a retry signal: `dependency_version_not_found`,
   `slug_length_out_of_range` and `moonserver_not_configured` are `our_side` but
@@ -1335,7 +1348,8 @@ Exactly one branch per attempt:
   `friendly.category` of `unknown` (with no recognized `friendly.code`),
   `stream_ended_without_complete` (UNKNOWN
   even though its category is `our_side` — the stream closed with no final
-  event), a bare `docker_build_failed` with no pinpointed cause, a `friendly.code`
+  event), `deploy_timeout`, `moonserver_5xx` and `moonserver_unreachable` (the
+  new version may already be live), a bare `docker_build_failed` with no pinpointed cause, a `friendly.code`
   not in the list above, data that isn't valid JSON, or a stream that ended with
   neither `done` nor `error`. Call the status endpoint before any re-POST
   (below). Retryability is only ever the named set above.
@@ -2873,6 +2887,14 @@ Byte counts in results (`*_bytes`, and `totalBytes`, `appBytes` and
 `baselineBytes` under `database.storage`) are JSON numbers; `null` means not
 measured.
 
+Every failed tool call (`isError`) also carries five fields in
+`structuredContent`: `code` (a moonbase error code, or `null` when there is
+none), `message` (one line), `retryable` (`true`: the same call may work
+later, for a queued deploy with a new `idempotency_key`; `false`; or `after_change`:
+only after a change to the project or to the call), `next_tool` (or
+`null`) and `next_arguments` for it. A field the error already had keeps its
+own value.
+
 ### No permission
 
 - `get_build_guide`: this guide, by section. The note after each section states the content identity (the revision, its `published_at` date, `guide_sha256` of the whole published guide and `section_sha256` of the returned text) and whether queued deploy inputs such as `wait` and `idempotency_key` are available on this connection.
@@ -4263,7 +4285,7 @@ A deploy's result and the `create_upload` `done` event also carry
 | Symptom | Cause → fix |
 |---|---|
 | A new project created with the name alone still shows its placeholder page | Keep the existing project, its saved versions and its database. Read `deploy_status` and the latest attempt's error; an unconfirmed outcome needs reconciliation before any retry. Inspect the deployed source and the `check_project` detection of the complete intended source, including its start script. The database-backed starter runs `server.js` from `package.json`; adding `index.html` alone does not replace that server. After the person approves the change, update the existing app's start file to serve its pages and publish to the same project, preserving its database declaration and migrate command. A managed database requires a dynamic app; no in-place conversion to a static project is offered here. If a separate static project is needed, explain the limitation and get explicit authorization to create another project with `database: false`; keep the original project and all its data. Deleting a project or account is never a troubleshooting step. |
-| A deploy after a name-only create is refused with `rate_limited` | Each deploy, the create included, uses one of the few launches per 5 minutes. Wait the time the message gives (`launch_budget` shows it), then send the rest in one deploy. |
+| A deploy after a name-only create is refused with `rate_limited` | Each deploy uses one of the few launches per 5 minutes, and so does a second name-only create inside 5 minutes. Wait `retry_after_sec` (`launch_budget` shows it too), then send the rest in one deploy. Don't loop. |
 | `create_project` result shows `database.state: "not_available"` | The account isn't offered a managed database right now, so the project was created without one and `DATABASE_URL` isn't set by moonbase. `database.message` says so; `account_usage` shows the Managed database line. |
 | "Waking up your app" / loading screen | A sleeping free-plan project waking up. Wait a moment. |
 | Changed an environment variable but nothing changed | Changes apply on the next deploy. With the connector, after the person approves the live change, call `redeploy` to rebuild the active stored archive with the saved values. It keeps the same version number and requires a usable active archive. Check an unconfirmed outcome with `deploy_status` before another attempt. |
@@ -4514,7 +4536,7 @@ current protection state. Mission Control → **Password protection** also chang
 | `waiting_for_maintenance` (a `deploy` result phase, status `in_progress`) | | Not an error. moonbase is in a maintenance window and accepted this version instead of refusing it; it starts publishing it automatically when maintenance ends, and the current live version keeps serving until then. Tell the person it is waiting. Poll `deploy_status` with this queued deploy's `attempt_id` about once a minute; do not start duplicate deploys. A newer deploy of the same project replaces the waiting one. Past `expires_at` it is not published (`expired_during_maintenance`): deploy again. Only new versions of an existing project wait this way: a `deploy` with `files` or `zip_base64`, and, where moonbase has it switched on, a ZIP sent to a `create_upload` link or the app's upload screen (the upload answers HTTP 202 with this receipt). Other sources and new projects still get `deployment_maintenance`. |
 | `service_draining` | | moonbase is restarting. Retry ✓ under the same bounded policy (wait the server's delay first). |
 | `service_draining` (a connector tool error or `deploy_status` result code) | Service restarting | moonbase is restarting this service and isn't accepting new deploys for a moment. Deploy again in a minute. |
-| `http_<status>` | Request failed (HTTP <status>) | The request failed with HTTP <status> and nothing was published. Deploy again; if it repeats, check platform_status. |
+| `http_<status>` | Request failed (HTTP <status>) | The request failed with HTTP <status> and nothing was published. After a 408, 425, 429 or 5xx, deploy again; after any other status, change the request first. If it repeats, check platform_status. |
 
 moonbase may also publish a service notice to its customers, such as planned
 maintenance or a known incident. It shows as a banner across the signed-in

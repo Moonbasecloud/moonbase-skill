@@ -24,9 +24,10 @@ placeholder page until we deploy your app." The placeholder page is public,
 and search engines are told not to list it. Offer a visitor password in one
 line if the person wants the link private. Then
 write the app and send all its files in one `deploy` (that `project_id`) with `changes`, which carries up to 8 MiB; it
-goes through the usual checks. Each deploy, the create included, uses one
-launch, and an account has a few launches per 5 minutes (`launch_budget`
-shows how many are left and when the next one frees up). So send a larger
+goes through the usual checks. Each deploy uses one launch, and an account
+has a few launches per 5 minutes (`launch_budget` shows how many are left and
+when the next one frees up). The placeholder of a name-only create uses none,
+once per 5 minutes; another create inside that time uses one. So send a larger
 app in two deploys at most, never a few files at a time: put the entry files
 in the second (`package.json`, the start file, and `moonbase.json` with the
 app's own `migrate` command beside the same `database` entry; for a static
@@ -570,8 +571,7 @@ branch that matches, in this order:
   - *Before the stream* (JSON error): `rate_limited` (429),
     `deploy_queue_full` (429), `deploy_in_progress` (409), `internal` (500), `service_draining` (503),
     `scanner_unavailable` (503), `scan_incomplete` (503).
-  - *In the stream* (`error` event): `friendly.code` is one of `deploy_timeout`,
-    `moonserver_5xx`, `moonserver_unreachable`, `pypi_unreachable`, or
+  - *In the stream* (`error` event): `friendly.code` is `pypi_unreachable` or
     `deploy_in_progress` (which can arrive in-stream as well as pre-stream).
     These are the only build/runtime codes a retry may clear. **Do not retry on
     the `our_side` category** — it is attribution, not a retry signal:
@@ -593,7 +593,9 @@ branch that matches, in this order:
   unrecognized or malformed** outcome lands, never the "change the request"
   branch): `unknown_error`, a `friendly.category` of `unknown`,
   `stream_ended_without_complete` (the stream closed with no final event —
-  UNKNOWN even though its category is `our_side`), a bare `docker_build_failed`
+  UNKNOWN even though its category is `our_side`), `deploy_timeout`,
+  `moonserver_5xx` and `moonserver_unreachable` (the new version may already be
+  live), a bare `docker_build_failed`
   with no identified cause, a `friendly.code` not in the authoritative list
   (`api-and-ci.md`), data that isn't valid JSON, **or** a stream that dropped
   or timed out with neither `done` nor `error`. An unknown outcome is neither a
@@ -621,6 +623,17 @@ hit: **3 attempts in total** (the first one included), or the next required wait
 would push you past a **local deadline of a few minutes**. Then stop and report
 the `trace_id` — never loop. (There is no per-wait ceiling that would override a
 longer `Retry-After`; the bounds are the attempt count and the total deadline.)
+
+**The same error twice.** When a deploy fails with the same error as the last
+attempt, the error carries `repeat_failure`: `count` (failures in a row, this
+one included) and `same_as` (the last attempt's Error ID). For an error that
+needs a change, stop: read `deploy_logs`, fix the cause, or tell the person
+what you found. In a connector tool's error, `catalogue.retryable` says whether
+sending it again can help: `true`, `false`, or `after_change` (only after
+a change to the project or to the call; for a queued deploy, that can be a new
+`idempotency_key`).
+Sending the identical ZIP again and failing the same way usually does not give
+the launch back.
 
 **Diagnose safely (one rule, capture bounded and sanitized).** Show the user
 `friendly.*`, never the raw `message`. Read the raw `message` yourself to work

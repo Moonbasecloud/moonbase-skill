@@ -12,6 +12,14 @@ Byte counts in results (`*_bytes`, and `totalBytes`, `appBytes` and
 `baselineBytes` under `database.storage`) are JSON numbers; `null` means not
 measured.
 
+Every failed tool call (`isError`) also carries five fields in
+`structuredContent`: `code` (a moonbase error code, or `null` when there is
+none), `message` (one line), `retryable` (`true`: the same call may work
+later, for a queued deploy with a new `idempotency_key`; `false`; or `after_change`:
+only after a change to the project or to the call), `next_tool` (or
+`null`) and `next_arguments` for it. A field the error already had keeps its
+own value.
+
 ## No permission
 
 - `get_build_guide`: this guide, by section. The note after each section states the content identity (the revision, its `published_at` date, `guide_sha256` of the whole published guide and `section_sha256` of the returned text) and whether queued deploy inputs such as `wait` and `idempotency_key` are available on this connection.

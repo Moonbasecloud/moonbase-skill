@@ -63,8 +63,8 @@ project's id: ship a new version), `name` (address of a new project),
 1. Check `Content-Type`.
    - `application/json`: refused before it started. Body:
      `{"error": "<code>", "message", "title", "nextStep", "trkId"}` (a deploy's `429
-     rate_limited` carries only `error`, `message`, `retry_after_sec` and, for
-     an upload link, `upload_link`) plus
+     rate_limited` carries only `error`, `message`, `retry_after_sec`, `trkId` and,
+     for an upload link, `upload_link`) plus
      extra fields for some codes (`retry_after_sec`, `consent_url`,
      `reason`/`limit`/`current`). Take any number you show the user (a
      plan-limit's `limit`/`current`, a `retry_after_sec`) from these
@@ -137,11 +137,12 @@ What you get while the stream is open:
     limits couldn't be confirmed; nothing deployed) and `migration_disk_low`
     (the declared migration didn't start for lack of disk; the database is
     unchanged). Their `friendly.nextSteps` say to try again in a few minutes.
-  - Retryable — `deploy_timeout` (the build hit the 5-minute limit; category
-    `user_build_error`, a cold first build can pass on retry), and genuinely
-    moonbase's side — `moonserver_5xx`, `moonserver_unreachable`,
-    `pypi_unreachable`. These four are retryable **by name** (they are the exact codes listed as retryable in the state machine
-    below). Retry is keyed off those codes, never off `friendly.category` —
+  - Retryable — `pypi_unreachable`, **by name** (the state machine below lists
+    every retryable code).
+  - May already be live — `deploy_timeout` (the deploy hit its time limit),
+    `moonserver_5xx` and `moonserver_unreachable`: UNKNOWN, not retryable. Look
+    up this upload's outcome before any re-POST (below).
+  - Retry is keyed off those codes, never off `friendly.category` —
     `our_side` is attribution, and other `our_side` codes are not in the retry
     set: some are deterministic (`dependency_version_not_found`,
     `moonserver_not_configured`, `managed_database_pilot_unavailable`), and some
@@ -189,8 +190,7 @@ Exactly one branch per attempt:
   `429 deploy_queue_full`, `409 deploy_in_progress`, `500 internal`, `503 service_draining`,
   `503 upload_check_busy`, `503 deployment_maintenance`, `scanner_unavailable`,
   `scan_incomplete`. In the stream: `friendly.code` is
-  one of `deploy_timeout`, `moonserver_5xx`, `moonserver_unreachable`,
-  `pypi_unreachable`, or `deploy_in_progress` (it can arrive in-stream too) —
+  `pypi_unreachable` or `deploy_in_progress` (it can arrive in-stream too) —
   the only build/runtime codes a retry may clear. The `our_side` category is
   **not** a retry signal: `dependency_version_not_found`,
   `slug_length_out_of_range` and `moonserver_not_configured` are `our_side` but
@@ -209,7 +209,8 @@ Exactly one branch per attempt:
   `friendly.category` of `unknown` (with no recognized `friendly.code`),
   `stream_ended_without_complete` (UNKNOWN
   even though its category is `our_side` — the stream closed with no final
-  event), a bare `docker_build_failed` with no pinpointed cause, a `friendly.code`
+  event), `deploy_timeout`, `moonserver_5xx` and `moonserver_unreachable` (the
+  new version may already be live), a bare `docker_build_failed` with no pinpointed cause, a `friendly.code`
   not in the list above, data that isn't valid JSON, or a stream that ended with
   neither `done` nor `error`. Call the status endpoint before any re-POST
   (below). Retryability is only ever the named set above.
