@@ -158,3 +158,5 @@ Where moonbase has turned importing on, the connector also lists `import_databas
 Where moonbase has turned local database access on for the account, the connector also lists `open_database_connect_page`, under Read projects. It returns `connect_page`, where the signed-in person shows a connection string for their own computer and copies it into `.env.local`; no result carries the connection string.
 
 Where moonbase has turned project files on for a project in the account, the connector also lists `files_info`, under Read projects, and `set_files` and `delete_file`, under Deploy and manage projects. `files_info` returns `how_to_store`: how that project's app stores a photo or a PDF with moonbase, with the address, headers, limits, errors and a code example. If moonbase has told the owner that project files are on and `set_files` isn't in the list, the person reconnects moonbase in the assistant's connector settings.
+
+If a project is removed from the files rollout while it still has stored files, its owner can still list them with `files_info` and remove one with `delete_file`. In this case `files_available` is false and the result omits the upload guide.

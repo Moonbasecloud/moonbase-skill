@@ -2,6 +2,8 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r170 (2026-12-10): owners can list and delete retained project files after rollout access ends.
+
 r169 (2026-12-10): where moonbase has turned project files on, `files_info`, `set_files` and `delete_file`, and how an app stores a photo or PDF, in references/connector-tools.md.
 
 r168 (2026-12-10): a frozen project can't be paused and a freeze never blocks a resume, in references/connector-tools.md and references/mission-control.md; a certified pre-build low-disk refusal is bound to its original attempt, check status without automatic retry, in references/mission-control.md.
