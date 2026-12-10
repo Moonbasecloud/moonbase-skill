@@ -42,6 +42,11 @@ You can pause a project yourself from **Mission Control**. Visitors then see
 a branded **"This app is paused"** page until you resume it, also from Mission
 Control.
 
+A frozen project (the account went over its storage limit) can't be paused,
+from Mission Control or through the API or the connector, until the freeze is
+lifted: free up space (delete a project or deploy a smaller version) or
+upgrade. A freeze never blocks a resume.
+
 ## Environment variables (settings and secrets for the app)
 
 1. Open the project's **Mission Control**.
@@ -504,3 +509,7 @@ this section with the account's own storage limit and what happens past it.
 
 
 download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to the download limits (100 MiB, 300 MiB unpacked), or with delivery: download, it returns download_url, method, headers and curl for one attempt to download the filtered source. Read references/connector-tools.md for the filtered source and single-use shell download.
+
+### A refused rebuild that never started
+
+A certified pre-build low-disk refusal says: "This attempt did not replace the live version. Check the project before trying again." Its disk-space reason stays visible. `deploy_status` may show the same recorded refusal as `last_certified_refusal`, bound to its original attempt; missing history is not proof of no change. Check `deploy_status` before another user-directed attempt. Do not automatically retry. Image-cap, scan, mid-build disk exhaustion and unconfirmed timeouts do not gain this certificate.

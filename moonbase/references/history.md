@@ -2,6 +2,8 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r168 (2026-12-10): a frozen project can't be paused and a freeze never blocks a resume, in references/connector-tools.md and references/mission-control.md; a certified pre-build low-disk refusal is bound to its original attempt, check status without automatic retry, in references/mission-control.md.
+
 r167 (2026-12-10): `scan_password_protected`, and `scan_too_large` says what to remove, in references/error-codes.md; deploy `timing` in references/connector-tools.md; what a database's backup status says, in references/mission-control.md.
 
 r163 (2026-12-10): how to connect with another account (Not you? Switch account), in references/account.md.

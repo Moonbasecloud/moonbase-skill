@@ -86,7 +86,10 @@ check_project reports environment-variable names only. env_vars_referenced lists
 - `remove_domain`: removes a custom domain.
 - `pause_project`: takes a project offline.
   If pause_project says it couldn't confirm the pause yet, don't call it again right away; check project_info in a few minutes.
-- `resume_project`: brings a paused project back online.
+  A frozen project (the account
+  went over its storage limit) can't be paused until the freeze is lifted:
+  free up space (delete a project or deploy a smaller version) or upgrade.
+- `resume_project`: brings a paused project back online. A freeze never blocks a resume.
   If a pause_project or resume_project call times out on your side, don't call it again right away; check project_info or deploy_status first.
   If `resume_project` returns `resume_superseded_by_pause`, a pause arrived while it was resuming and the project stays paused. Ask the user before resuming it again.
 - `set_password`: saves or replaces the visitor password (owner only).
