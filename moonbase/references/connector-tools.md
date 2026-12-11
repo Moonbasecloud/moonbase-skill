@@ -155,8 +155,10 @@ download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to t
 
 Where moonbase has turned importing on, the connector also lists `import_database`, under its own permission (Replace a database), and `import_status`, under Read projects. `import_database` prepares the move and returns `start_page`, where the person starts the import in the moonbase app; no import starts from chat. If import_status reports platform_dns_unavailable, wait a minute before preparing a new import.
 
-Where moonbase has turned local database access on for the account, the connector also lists `open_database_connect_page`, under Read projects. It returns `connect_page`, where the signed-in person shows a connection string for their own computer and copies it into `.env.local`; no result carries the connection string.
+Where moonbase has turned local database access on for the account, the connector also lists `open_database_connect_page`, under Read projects. It returns `connect_page`, where the signed-in person shows a connection string for their own computer and copies it into `.env.local`; no result carries the connection string. A project that uses Prisma needs the page's line for its version instead (Prisma 7, or Prisma 6 or earlier), in `.env`: with any other line Prisma may not verify the server.
 
 Where moonbase has turned project files on for a project in the account, the connector also lists `files_info`, under Read projects, and `set_files` and `delete_file`, under Deploy and manage projects. `files_info` returns `how_to_store`: how that project's app stores a photo or a PDF with moonbase, with the address, headers, limits, errors and a code example. If moonbase has told the owner that project files are on and `set_files` isn't in the list, the person reconnects moonbase in the assistant's connector settings.
+
+If turning files on returns “Files need a project with a server. This project is static.”, tell the owner that reason. A project that hasn't launched yet can also be refused before moonbase knows its type.
 
 If a project is removed from the files rollout while it still has stored files, its owner can still list them with `files_info` and remove one with `delete_file`. In this case `files_available` is false and the result omits the upload guide.
