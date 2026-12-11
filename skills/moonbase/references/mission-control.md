@@ -252,7 +252,9 @@ owner's export page and status, not a database file or a download credential.
 - **export_page** is the exact page URL you open for the owner.
 - **state** is the latest export's status, or **none** when there is no export.
 - **request_available** says whether a new request is available for this
-  project. When it is false, explain that new requests are unavailable; the
+  project. When it is false, give only the reason in the tool's instructions:
+  "Database exports aren't available right now." or "This database isn't set
+  up for exports yet." Don't keep retrying. The
   page can still show existing exports. Do not treat an existing ready export
   as permission to create another one.
 - **expires_at** reports a ready export's expiry when present. Use the
