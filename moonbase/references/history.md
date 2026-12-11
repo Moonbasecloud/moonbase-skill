@@ -2,6 +2,8 @@
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in `safety-and-support.md` (Skill version history).
 
+r173 (2026-12-11): the Files guide asks owners of projects on older networks to contact support with the project name.
+
 r172 (2026-12-11): why a new database export isn't available, one reason at a time, in references/mission-control.md.
 
 r171 (2026-12-11): connecting from your own computer: a project that uses Prisma copies the page's line for its Prisma version into `.env`, in references/connector-tools.md. Also: turning files on for a confirmed static project gives the same reason in the connector and the dashboard.

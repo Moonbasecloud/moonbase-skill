@@ -161,4 +161,6 @@ Where moonbase has turned project files on for a project in the account, the con
 
 If turning files on returns “Files need a project with a server. This project is static.”, tell the owner that reason. A project that hasn't launched yet can also be refused before moonbase knows its type.
 
+If turning Files on reports an older network, ask the owner to contact moonbase support with the project name. The project can still deploy.
+
 If a project is removed from the files rollout while it still has stored files, its owner can still list them with `files_info` and remove one with `delete_file`. In this case `files_available` is false and the result omits the upload guide.

@@ -206,6 +206,12 @@ current protection state. Mission Control → **Password protection** also chang
 | `unknown_section` | Guide section not found | `get_build_guide` was asked for a section that doesn't exist. The message lists every valid section id; call again with one of them. |
 | `guide_unavailable` | Build guide unavailable | `get_build_guide` couldn't load the moonbase build guide just now. The same guide is also at https://moonbase.cloud/api/skill. |
 
+### Project files
+
+| Code | Title | What to do |
+|---|---|---|
+| `files_network_unavailable` | Files network unavailable | Follow the recovery action in the response. For an older network, contact moonbase support with the project name. If it says the undo is unconfirmed, wait a minute, then turn Files off (`set_files` with `action: disable`). Otherwise retry once in a few minutes. Contact support if the connection still fails. |
+
 ### Public paths
 
 | Code | Title | What it means → what to do |

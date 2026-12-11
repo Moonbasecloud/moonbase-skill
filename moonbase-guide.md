@@ -367,7 +367,7 @@ moonbase is down. moonbase's current status is at
 
 ## Skill version
 
-**moonbase skill — revision r172, 2026-12-11.** This version and date are the
+**moonbase skill — revision r173, 2026-12-11.** This version and date are the
 source of truth for which build you're running; don't infer it from a download
 filename. r142 (2026-12-06): a version without saved source can't be rolled back to, downloaded or rebuilt; "launch an app". r141 (2026-12-06): the Deploying status row says what a first deploy shows. r140 (2026-12-06): headroom in the always-loaded files; pause/resume timeout and null error_code guidance; the unclassified failure no longer claims moonbase's side. r139 (2026-12-05): pause_project says when the pause isn't confirmed yet and the retry keeps trying; check project_info before pausing again. r138 (2026-12-05): Retry-After is described as sent when moonbase knows the wait. r137 (2026-12-04): deploy_queue_full is in both retryable lists. r136 (2026-12-04): a saved PORT, NODE_ENV or NEXT_TELEMETRY_DISABLED can be deleted on every path. r135 (2026-12-04): the packaging reference says "these steps". r134 (2026-12-04): verify_domain's cooldown also carries retry_after_sec. r133 (2026-12-04): rate_limited has one body for every source, and the connector error carries retry_after_sec. r132 (2026-12-04): a large upload that didn't start has its own row. r131 (2026-12-04): the packaging steps moved to references/packaging.md. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
 
@@ -3036,6 +3036,8 @@ Where moonbase has turned project files on for a project in the account, the con
 
 If turning files on returns “Files need a project with a server. This project is static.”, tell the owner that reason. A project that hasn't launched yet can also be refused before moonbase knows its type.
 
+If turning Files on reports an older network, ask the owner to contact moonbase support with the project name. The project can still deploy.
+
 If a project is removed from the files rollout while it still has stored files, its owner can still list them with `files_info` and remove one with `delete_file`. In this case `files_available` is false and the result omits the upload guide.
 
 ---
@@ -4552,6 +4554,12 @@ current protection state. Mission Control → **Password protection** also chang
 | `unknown_section` | Guide section not found | `get_build_guide` was asked for a section that doesn't exist. The message lists every valid section id; call again with one of them. |
 | `guide_unavailable` | Build guide unavailable | `get_build_guide` couldn't load the moonbase build guide just now. The same guide is also at https://moonbase.cloud/api/skill. |
 
+#### Project files
+
+| Code | Title | What to do |
+|---|---|---|
+| `files_network_unavailable` | Files network unavailable | Follow the recovery action in the response. For an older network, contact moonbase support with the project name. If it says the undo is unconfirmed, wait a minute, then turn Files off (`set_files` with `action: disable`). Otherwise retry once in a few minutes. Contact support if the connection still fails. |
+
 #### Public paths
 
 | Code | Title | What it means → what to do |
@@ -4791,6 +4799,8 @@ download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to t
 ## Skill revision history
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in the section "Safety and support" (Skill version history).
+
+r173 (2026-12-11): the Files guide asks owners of projects on older networks to contact support with the project name.
 
 r172 (2026-12-11): why a new database export isn't available, one reason at a time, in references/mission-control.md.
 
