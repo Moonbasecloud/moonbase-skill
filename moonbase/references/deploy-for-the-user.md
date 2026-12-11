@@ -569,10 +569,11 @@ branch that matches, in this order:
 - **Retryable — by explicit code only** (never inferred from a category). The
   complete retryable set is:
   - *Before the stream* (JSON error): `rate_limited` (429),
-    `deploy_queue_full` (429), `deploy_in_progress` (409), `internal` (500), `service_draining` (503),
+    `deploy_queue_full` (429), `deploy_in_progress` (409),
+    `managed_database_restore_in_progress` (409, after the restore ends), `internal` (500), `service_draining` (503),
     `scanner_unavailable` (503), `scan_incomplete` (503).
   - *In the stream* (`error` event): `friendly.code` is `pypi_unreachable` or
-    `deploy_in_progress` (which can arrive in-stream as well as pre-stream).
+    `deploy_in_progress` or `managed_database_restore_in_progress` (both can arrive in-stream as well as pre-stream).
     These are the only build/runtime codes a retry may clear. **Do not retry on
     the `our_side` category** — it is attribution, not a retry signal:
     `dependency_version_not_found`, `slug_length_out_of_range` and

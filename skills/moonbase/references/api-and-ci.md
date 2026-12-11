@@ -187,10 +187,12 @@ stream, or the `error` code + HTTP status before it — never on a title, the ra
 Exactly one branch per attempt:
 
 - **Retryable — by explicit code only.** Before the stream: `429 rate_limited`,
-  `429 deploy_queue_full`, `409 deploy_in_progress`, `500 internal`, `503 service_draining`,
+  `429 deploy_queue_full`, `409 deploy_in_progress`,
+  `409 managed_database_restore_in_progress` (after the restore ends), `500 internal`, `503 service_draining`,
   `503 upload_check_busy`, `503 deployment_maintenance`, `scanner_unavailable`,
   `scan_incomplete`. In the stream: `friendly.code` is
-  `pypi_unreachable` or `deploy_in_progress` (it can arrive in-stream too) —
+  `pypi_unreachable`, `deploy_in_progress` or `managed_database_restore_in_progress`
+  (both can arrive in-stream too) —
   the only build/runtime codes a retry may clear. The `our_side` category is
   **not** a retry signal: `dependency_version_not_found`,
   `slug_length_out_of_range` and `moonserver_not_configured` are `our_side` but

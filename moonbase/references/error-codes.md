@@ -115,6 +115,7 @@ it.
 | `mission_slug_unusable` | | This project's address is too short to deploy to now. Contact support to rename it. |
 | `mission_slug_unusable` (a connector tool error or `deploy_status` result code) | Project address can't be used | This project's current address is too short for moonbase to publish to anymore, so this version was not published and the live version is unchanged. Nothing in the code needs changing. The person can contact moonbase support to get the project renamed, then deploy again. |
 | `mission_paused` | This project is paused | This project is paused, so it can't be published right now. If you paused it, resume it first. Otherwise contact support. |
+| `managed_database_restore_in_progress` | This project's database is being restored | Nothing was published. The code is not the cause and needs no change. Deploy again after the restore ends. Retry ✓ |
 | `resume_superseded_by_pause` (a connector tool error or the resume endpoint's 409) | Project stays paused | This project was paused while it was being resumed, so it stays paused. Resume it again if you want it online. Ask the user before calling resume_project again; don't retry on your own. |
 | `project_not_found` | Project not found | The project you're updating isn't found or isn't yours. Pick the right project (API: look up the id with the status endpoint). |
 | `upload_token_slug_mismatch` | | Internal upload token used for another project. API users: use the API key. |

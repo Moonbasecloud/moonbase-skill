@@ -407,6 +407,13 @@ never request them in chat, CLI or clipboard. Database status is read-only;
 use `export_database` and its separate export page for the owner export flow
 described above.
 
+**Restoring a backup.** When `project_info` or `deploy_status` returns
+`database_restore`, the project's owner can take its database back to a backup,
+or undo that, on `restore_page`. Newer changes are removed from the database,
+and data deleted since the backup comes back. Never start a restore or an
+undo, and never ask for the password or code. While `state` is `running`,
+don't deploy.
+
 ## Managed database: one per project, inside the plan's storage
 
 Every plan, Free included, can add one managed PostgreSQL database per

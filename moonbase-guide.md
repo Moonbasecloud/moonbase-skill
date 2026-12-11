@@ -367,7 +367,7 @@ moonbase is down. moonbase's current status is at
 
 ## Skill version
 
-**moonbase skill — revision r173, 2026-12-11.** This version and date are the
+**moonbase skill — revision r174, 2026-12-11.** This version and date are the
 source of truth for which build you're running; don't infer it from a download
 filename. r142 (2026-12-06): a version without saved source can't be rolled back to, downloaded or rebuilt; "launch an app". r141 (2026-12-06): the Deploying status row says what a first deploy shows. r140 (2026-12-06): headroom in the always-loaded files; pause/resume timeout and null error_code guidance; the unclassified failure no longer claims moonbase's side. r139 (2026-12-05): pause_project says when the pause isn't confirmed yet and the retry keeps trying; check project_info before pausing again. r138 (2026-12-05): Retry-After is described as sent when moonbase knows the wait. r137 (2026-12-04): deploy_queue_full is in both retryable lists. r136 (2026-12-04): a saved PORT, NODE_ENV or NEXT_TELEMETRY_DISABLED can be deleted on every path. r135 (2026-12-04): the packaging reference says "these steps". r134 (2026-12-04): verify_domain's cooldown also carries retry_after_sec. r133 (2026-12-04): rate_limited has one body for every source, and the connector error carries retry_after_sec. r132 (2026-12-04): a large upload that didn't start has its own row. r131 (2026-12-04): the packaging steps moved to references/packaging.md. r130 (2026-12-03): a failed queued deploy says deploy_status shows what happened. r129 (2026-12-03): the error-code tables moved to references/error-codes.md. r128 (2026-12-03): troubleshooting rows for every connector error code. r127 (2026-12-03): connector errors carry the code in code. r126 (2026-12-03): older history moved to references/history.md. r125 (2026-12-03): env codes in troubleshooting. r124 (2026-12-03): app domain buttons (Connect domain, Check DNS records), Sleeping as the one word, full Can manage role. r123 (2026-12-03): deploy-maintenance one voice (D7 copy joins r123 when it is recomposed): the `deployment_maintenance` refusal has one row and one wording in the section "Troubleshooting" below. Wording: the app now says project (Projects, New project, Projects Room); Mission Control keeps its name. r122 (2026-11-30): redeploy shares publication custody with uploads; an unconfirmed publish requires a status check before another attempt. r121 (2026-11-29): recorded redeploy receipts are bounded by the available owner, restore and rebuild history. r120 (2026-11-29): the connector no longer lists `explain_error` (it still answers when called by name); a failed deploy and a failed `deploy_status` attempt carry the catalogue's entry for the error code as `catalogue`, in the section "Connector tools" below. r119 (2026-11-29): a name-only `create_project` repeated by the same account minutes after the call that created the project (its answer lost) returns that project with `existing: true`, uses no launch and does not show a visitor password again, in the section "Deploying for the user (when you can run commands)" below and the section "Troubleshooting" below. r118 (2026-11-29): the connector lists `check_name`, which says whether a project name and its address are free and reserves nothing, under Read projects, in the section "Connector tools" below and the section "Deploying for the user (when you can run commands)" below. r117 (2026-11-29): `project_health` answers whether a project is working in one read, with the same `project_state` as `project_info` and `deploy_status`, in the section "Connector tools" below and the section "Troubleshooting" below. r116 (2026-11-29): migration output can retain one public test marker; recognised secrets remain redacted, in references/troubleshooting.md. Older revisions: the section "Skill revision history" below.
 
@@ -944,10 +944,11 @@ branch that matches, in this order:
 - **Retryable — by explicit code only** (never inferred from a category). The
   complete retryable set is:
   - *Before the stream* (JSON error): `rate_limited` (429),
-    `deploy_queue_full` (429), `deploy_in_progress` (409), `internal` (500), `service_draining` (503),
+    `deploy_queue_full` (429), `deploy_in_progress` (409),
+    `managed_database_restore_in_progress` (409, after the restore ends), `internal` (500), `service_draining` (503),
     `scanner_unavailable` (503), `scan_incomplete` (503).
   - *In the stream* (`error` event): `friendly.code` is `pypi_unreachable` or
-    `deploy_in_progress` (which can arrive in-stream as well as pre-stream).
+    `deploy_in_progress` or `managed_database_restore_in_progress` (both can arrive in-stream as well as pre-stream).
     These are the only build/runtime codes a retry may clear. **Do not retry on
     the `our_side` category** — it is attribution, not a retry signal:
     `dependency_version_not_found`, `slug_length_out_of_range` and
@@ -1326,10 +1327,12 @@ stream, or the `error` code + HTTP status before it — never on a title, the ra
 Exactly one branch per attempt:
 
 - **Retryable — by explicit code only.** Before the stream: `429 rate_limited`,
-  `429 deploy_queue_full`, `409 deploy_in_progress`, `500 internal`, `503 service_draining`,
+  `429 deploy_queue_full`, `409 deploy_in_progress`,
+  `409 managed_database_restore_in_progress` (after the restore ends), `500 internal`, `503 service_draining`,
   `503 upload_check_busy`, `503 deployment_maintenance`, `scanner_unavailable`,
   `scan_incomplete`. In the stream: `friendly.code` is
-  `pypi_unreachable` or `deploy_in_progress` (it can arrive in-stream too) —
+  `pypi_unreachable`, `deploy_in_progress` or `managed_database_restore_in_progress`
+  (both can arrive in-stream too) —
   the only build/runtime codes a retry may clear. The `our_side` category is
   **not** a retry signal: `dependency_version_not_found`,
   `slug_length_out_of_range` and `moonserver_not_configured` are `our_side` but
@@ -3678,6 +3681,13 @@ never request them in chat, CLI or clipboard. Database status is read-only;
 use `export_database` and its separate export page for the owner export flow
 described above.
 
+**Restoring a backup.** When `project_info` or `deploy_status` returns
+`database_restore`, the project's owner can take its database back to a backup,
+or undo that, on `restore_page`. Newer changes are removed from the database,
+and data deleted since the backup comes back. Never start a restore or an
+undo, and never ask for the password or code. While `state` is `running`,
+don't deploy.
+
 ### Managed database: one per project, inside the plan's storage
 
 Every plan, Free included, can add one managed PostgreSQL database per
@@ -4463,6 +4473,7 @@ it.
 | `mission_slug_unusable` | | This project's address is too short to deploy to now. Contact support to rename it. |
 | `mission_slug_unusable` (a connector tool error or `deploy_status` result code) | Project address can't be used | This project's current address is too short for moonbase to publish to anymore, so this version was not published and the live version is unchanged. Nothing in the code needs changing. The person can contact moonbase support to get the project renamed, then deploy again. |
 | `mission_paused` | This project is paused | This project is paused, so it can't be published right now. If you paused it, resume it first. Otherwise contact support. |
+| `managed_database_restore_in_progress` | This project's database is being restored | Nothing was published. The code is not the cause and needs no change. Deploy again after the restore ends. Retry ✓ |
 | `resume_superseded_by_pause` (a connector tool error or the resume endpoint's 409) | Project stays paused | This project was paused while it was being resumed, so it stays paused. Resume it again if you want it online. Ask the user before calling resume_project again; don't retry on your own. |
 | `project_not_found` | Project not found | The project you're updating isn't found or isn't yours. Pick the right project (API: look up the id with the status endpoint). |
 | `upload_token_slug_mismatch` | | Internal upload token used for another project. API users: use the API key. |
@@ -4799,6 +4810,8 @@ download_source returns base64 up to 12 MiB. For an archive above 12 MiB up to t
 ## Skill revision history
 
 Selected revisions, newest first (r80–r114 and r143 onward). Revisions r115–r142 are in SKILL.md. The current revision is in the Skill's opening section; r79 and earlier are in the section "Safety and support" (Skill version history).
+
+r174 (2026-12-11): the owner's restore of a database backup: who starts it, and `managed_database_restore_in_progress`, in references/mission-control.md and references/error-codes.md.
 
 r173 (2026-12-11): the Files guide asks owners of projects on older networks to contact support with the project name.
 
