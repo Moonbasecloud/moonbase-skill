@@ -1,0 +1,51 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "moonbase",
+  "version": "1.187.0",
+  "description": "Deploy and run AI-built apps on Moonvers: hosting, PostgreSQL, domains, rollbacks, analytics.",
+  "author": {
+    "name": "Moonvers",
+    "url": "https://moonvers.com"
+  },
+  "homepage": "https://moonvers.com/connect/",
+  "repository": "https://github.com/Moonbasecloud/moonbase-skill",
+  "license": "MIT",
+  "keywords": [
+    "moonvers",
+    "moonbase",
+    "deploy",
+    "hosting",
+    "publish",
+    "custom domain",
+    "postgresql",
+    "rollback",
+    "analytics",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Moonvers MCP",
+        "shortDescription": "Deploy and run AI-built apps",
+        "longDescription": "Put an app you built with AI online and keep running it from the chat: deploy, read why a deploy failed, connect a custom domain, set environment variables, roll back to an earlier version, invite teammates and read visitor stats. Moonvers can create a managed PostgreSQL database for the app. You need a Moonvers account and sign in to it in the browser. No API key is used. Some tools are available only on accounts or projects where Moonvers has switched them on.",
+        "developerName": "Moonvers",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://moonvers.com",
+        "supportURL": "https://moonvers.com/contact/",
+        "privacyPolicyURL": "https://moonvers.com/privacy/",
+        "termsOfServiceURL": "https://moonvers.com/terms/",
+        "defaultPrompt": [
+          "Put this app online with Moonvers.",
+          "Why did my last Moonvers deploy fail?",
+          "Connect my own domain to my Moonvers app."
+        ],
+        "composerIcon": "./assets/logo-400.png",
+        "logo": "./assets/logo-400.png"
+      }
+    }
+  }
+}

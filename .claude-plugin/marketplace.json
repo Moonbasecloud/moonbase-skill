@@ -1,0 +1,17 @@
+{
+  "name": "moonbase",
+  "owner": {
+    "name": "Moonvers"
+  },
+  "metadata": {
+    "description": "Moonvers Skill and Moonvers MCP."
+  },
+  "plugins": [
+    {
+      "name": "moonbase",
+      "source": "./",
+      "description": "Deploy and run AI-built apps on Moonvers: hosting, PostgreSQL, domains, rollbacks, analytics.",
+      "category": "deployment"
+    }
+  ]
+}

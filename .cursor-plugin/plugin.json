@@ -1,0 +1,27 @@
+{
+  "name": "moonbase",
+  "version": "1.187.0",
+  "description": "Deploy and run AI-built apps on Moonvers: hosting, PostgreSQL, domains, rollbacks, analytics.",
+  "displayName": "Moonvers MCP",
+  "author": {
+    "name": "Moonvers"
+  },
+  "homepage": "https://moonvers.com/connect/",
+  "repository": "https://github.com/Moonbasecloud/moonbase-skill",
+  "license": "MIT",
+  "logo": "assets/logo-400.png",
+  "keywords": [
+    "moonvers",
+    "moonbase",
+    "deploy",
+    "hosting",
+    "publish",
+    "custom domain",
+    "postgresql",
+    "rollback",
+    "analytics",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json"
+}

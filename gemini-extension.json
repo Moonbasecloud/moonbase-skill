@@ -1,0 +1,10 @@
+{
+  "name": "moonbase",
+  "version": "1.187.0",
+  "description": "Deploy and run AI-built apps on Moonvers: hosting, PostgreSQL, domains, rollbacks, analytics.",
+  "mcpServers": {
+    "moonbase": {
+      "httpUrl": "https://mcp.moonvers.com"
+    }
+  }
+}
